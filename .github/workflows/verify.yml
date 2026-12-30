@@ -1,0 +1,75 @@
+name: Formal Verification & Manuscript Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  lean4-mathlib-verification:
+    name: Lean 4.37.1 + Mathlib4 Formal Proof & Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Static audit for zero sorry, zero admit, zero native_decide, and zero custom axioms
+        run: |
+          if grep -rnE '(^[[:space:]]*axiom[[:space:]]+|\bsorry\b|\badmit\b|\bnative_decide\b)' lean/NilpotentConjugacyDominance.lean lean/NilpotentConjugacyDominance; then
+            echo "Forbidden sorry/admit/native_decide/custom axiom detected!"
+            exit 1
+          fi
+
+      - name: Build Lean 4 + Mathlib4 package (includes 51-theorem #print axioms audit)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+
+  rust-verification-suite:
+    name: Standalone Rust Conjugacy-Dominance & Hierarchy Verification Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile and run verification suite (zero warnings)
+        run: |
+          rustc --edition 2021 -O -D warnings scripts/verify_conjugacy_dominance.rs -o /tmp/verify_conjugacy_dominance
+          /tmp/verify_conjugacy_dominance
+
+  latex-manuscript-build:
+    name: LaTeX Manuscript PDF Build (amsart)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-pictures \
+            texlive-fonts-recommended
+
+      - name: Compile main.tex to main.pdf and audit log
+        run: |
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          pdflatex -interaction=nonstopmode -halt-on-error main.tex
+          test -s main.pdf
+          echo "=== Checking main.log for undefined references/citations or overfull boxes ==="
+          if grep -E "LaTeX Warning: (Reference|Citation)|Undefined control sequence" main.log; then
+            echo "Undefined reference or citation detected!"
+            exit 1
+          fi
+          grep -E "Overfull \\\\[hv]box" main.log || echo "Zero Overfull boxes!"
+
+      - name: Upload compiled PDF manuscript
+        uses: actions/upload-artifact@v4
+        with:
+          name: manuscript-pdf
+          path: main.pdf
