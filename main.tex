@@ -1,7 +1,10 @@
 \documentclass[11pt]{amsart}
 
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,url}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,url}
 \usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+\newcommand{\ub}{\_\allowbreak}
 
 \setlength{\emergencystretch}{3em}
 
@@ -392,7 +395,8 @@ Because $s (c, 0)^T = (c, 0)^T$, we obtain
   &= \bigl(s (c, 0)^T, s\bigr) \\
   &= \bigl((c, 0)^T, s\bigr) = \bigl((c, 0)^T, I\bigr)(0, s),
 \end{align*}
-so $(0, s)$ commutes with $x u x^{-1}$. By Theorem~\ref{thm:sylow-in-centralizer}, $(0, s)^{G_{144}} \in \DV(\NCC(G_{144}))$.
+Hence $(0, s)$ commutes with $x u x^{-1}$, so Theorem~\ref{thm:sylow-in-centralizer} implies that
+$(0, s)^{G_{144}}$ belongs to $\DV(\NCC(G_{144}))$.
 
 Next we prove~(c). We already have $\{1^{G_{144}}, (0, s)^{G_{144}}\} \subseteq \DV(\NCC(G_{144}))$ by Proposition~\ref{prop:hierarchy-inclusions} and~(b), and $1^{G_{144}} \neq (0, s)^{G_{144}}$ since $(0, s) \neq 1$. Conversely, let $g = (v, M) \in G_{144}$ satisfy $g^{G_{144}} \in \DV(\NCC(G_{144}))$. We analyze three cases according to $M \in SD_{16}$:
 \begin{itemize}[leftmargin=1.5em]
@@ -633,53 +637,32 @@ The Lean~4 formalization resides in the library \texttt{NilpotentConjugacyDomina
 \caption{Complete correspondence between numbered results in this paper and audited Lean~4 declarations ($51$ declarations across $4$ core modules under \texttt{lean/NilpotentConjugacyDominance/}, all audited in \texttt{AxiomAudit.lean}).}\label{tab:lean-map}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lll}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}
 \toprule
 Result & File (\texttt{*.lean}) & Lean~4 Declaration(s) \\
 \midrule
-Lemma~\ref{lem:commute-closure} & \texttt{Basic} & \texttt{commute\_iff\_isMulCommutative\_closure} \\
-Prop.~\ref{prop:hierarchy-inclusions} & \texttt{Basic} & \texttt{cyccGraph\_le\_cccGraph}, \texttt{cccGraph\_le\_nccGraph}, \\
- & & \texttt{one\_mem\_dominantVertices\_cyccGraph} \\
-Lemma~\ref{lem:conj-invariance} & \texttt{Basic} & \texttt{cyccGraph\_adj\_mk\_iff}, \texttt{cccGraph\_adj\_mk\_iff}, \\
- & & \texttt{nccGraph\_adj\_mk\_iff}, \texttt{mem\_dominantVertices\_nccGraph\_iff} \\
-Lemma~\ref{lem:jordan} & \texttt{Basic} & \texttt{jordan\_union\_conjugates} \\
-Prop.~\ref{prop:dv-ccc} & \texttt{Basic} & \texttt{dominantVertices\_cccGraph\_eq\_center}, \\
- & & \texttt{cccGraph\_complete\_iff\_isMulCommutative} \\
-Prop.~\ref{prop:hypercentre-inclusions} & \texttt{Basic} & \texttt{hypercentre\_subset\_baerNilRadical}, \\
- & & \texttt{baerNilRadical\_image\_subset\_dominantVertices\_nccGraph}, \\
- & & \texttt{hypercentre\_image\_subset\_dominantVertices\_nccGraph}, \\
- & & \texttt{hypercentre\_eq\_bot\_iff\_center\_eq\_bot} \\
+Lemma~\ref{lem:commute-closure} & \texttt{Basic} & \texttt{commute\ub iff\ub isMulCommutative\ub closure} \\
+Prop.~\ref{prop:hierarchy-inclusions} & \texttt{Basic} & \texttt{cyccGraph\ub le\ub cccGraph}, \texttt{cccGraph\ub le\ub nccGraph}, \texttt{one\ub mem\ub dominantVertices\ub cyccGraph} \\
+Lemma~\ref{lem:conj-invariance} & \texttt{Basic} & \texttt{cyccGraph\ub adj\ub mk\ub iff}, \texttt{cccGraph\ub adj\ub mk\ub iff}, \texttt{nccGraph\ub adj\ub mk\ub iff}, \texttt{mem\ub dominantVertices\ub nccGraph\ub iff} \\
+Lemma~\ref{lem:jordan} & \texttt{Basic} & \texttt{jordan\ub union\ub conjugates} \\
+Prop.~\ref{prop:dv-ccc} & \texttt{Basic} & \texttt{dominantVertices\ub cccGraph\ub eq\ub center}, \texttt{cccGraph\ub complete\ub iff\ub isMulCommutative} \\
+Prop.~\ref{prop:hypercentre-inclusions} & \texttt{Basic} & \texttt{hypercentre\ub subset\ub baerNilRadical}, \texttt{baerNilRadical\ub image\ub subset\ub dominantVertices\ub nccGraph}, \texttt{hypercentre\ub image\ub subset\ub dominantVertices\ub nccGraph}, \texttt{hypercentre\ub eq\ub bot\ub iff\ub center\ub eq\ub bot} \\
 \midrule
-Lemma~\ref{lem:primary-split} & \texttt{Characterization} & \texttt{coprime\_primary\_split}, \texttt{prod\_primaryPart\_eq\_self} \\
-Thm.~\ref{thm:sylow-in-centralizer} & \texttt{Characterization} & \texttt{mem\_dominantVertices\_nccGraph\_prime\_pow\_iff} \\
-Prop.~\ref{prop:power-closure} & \texttt{Characterization} & \texttt{dominantVertices\_nccGraph\_zpow}, \\
- & & \texttt{dominantVertices\_nccGraph\_primaryPart} \\
-Thm.~\ref{thm:abelian-sylow-obstruction} & \texttt{Characterization} & \texttt{abelian\_sylow\_prime\_pow\_dominant\_mem\_center} \\
-Thm.~\ref{thm:general-primary} & \texttt{Characterization} & \texttt{mem\_dominantVertices\_nccGraph\_general\_primary\_iff} \\
-Cor.~\ref{cor:abelian-sylow-collapse} & \texttt{Characterization} & \texttt{dominantVertices\_nccGraph\_eq\_center\_of\_cccGraph\_eq\_nccGraph}, \\
- & & \texttt{dominantVertices\_nccGraph\_eq\_center\_of\_all\_sylow\_abelian} \\
+Lemma~\ref{lem:primary-split} & \texttt{Characterization} & \texttt{coprime\ub primary\ub split}, \texttt{prod\ub primaryPart\ub eq\ub self} \\
+Thm.~\ref{thm:sylow-in-centralizer} & \texttt{Characterization} & \texttt{mem\ub dominantVertices\ub nccGraph\ub prime\ub pow\ub iff} \\
+Prop.~\ref{prop:power-closure} & \texttt{Characterization} & \texttt{dominantVertices\ub nccGraph\ub zpow}, \texttt{dominantVertices\ub nccGraph\ub primaryPart} \\
+Thm.~\ref{thm:abelian-sylow-obstruction} & \texttt{Characterization} & \texttt{abelian\ub sylow\ub prime\ub pow\ub dominant\ub mem\ub center} \\
+Thm.~\ref{thm:general-primary} & \texttt{Characterization} & \texttt{mem\ub dominantVertices\ub nccGraph\ub general\ub primary\ub iff} \\
+Cor.~\ref{cor:abelian-sylow-collapse} & \texttt{Characterization} & \texttt{dominantVertices\ub nccGraph\ub eq\ub center\ub of\ub cccGraph\ub eq\ub nccGraph}, \texttt{dominantVertices\ub nccGraph\ub eq\ub center\ub of\ub all\ub sylow\ub abelian} \\
 \midrule
-Lemma~\ref{lem:g144-construction} & \texttt{Counterexample144} & \texttt{card\_SD16Subgroup}, \texttt{card\_G144}, \texttt{orderOf\_reflS} \\
-Thm.~\ref{thm:g144-main} & \texttt{Counterexample144} & \texttt{center\_G144\_eq\_bot}, \texttt{hypercentre\_G144\_eq\_bot}, \\
- & & \texttt{baerNilRadical\_G144\_eq\_singleton\_one}, \\
- & & \texttt{reflS\_mem\_dominantVertices\_nccGraph}, \\
- & & \texttt{dominantVertices\_nccGraph\_G144\_eq}, \\
- & & \texttt{hypercentre\_classes\_ne\_dominantVertices\_nccGraph\_G144}, \\
- & & \texttt{baerNilRadical\_classes\_ne\_dominantVertices\_nccGraph\_G144}, \\
- & & \texttt{card\_dominantVertices\_nccGraph\_G144} \\
-Lemma~\ref{lem:order-72-obstruction} & \texttt{Counterexample144} & \texttt{no\_nontrivial\_dominant\_of\_le\_sd16\_card\_eight} \\
-Thm.~\ref{thm:affine-minimality} & \texttt{Counterexample144} & \texttt{affine\_orbit\_stabilizer\_minimality} \\
+Lemma~\ref{lem:g144-construction} & \texttt{Counterexample144} & \texttt{card\ub SD16Subgroup}, \texttt{card\ub G144}, \texttt{orderOf\ub reflS} \\
+Thm.~\ref{thm:g144-main} & \texttt{Counterexample144} & \texttt{center\ub G144\ub eq\ub bot}, \texttt{hypercentre\ub G144\ub eq\ub bot}, \texttt{baerNilRadical\ub G144\ub eq\ub singleton\ub one}, \texttt{reflS\ub mem\ub dominantVertices\ub nccGraph}, \texttt{dominantVertices\ub nccGraph\ub G144\ub eq}, \texttt{hypercentre\ub classes\ub ne\ub dominantVertices\ub nccGraph\ub G144}, \texttt{baerNilRadical\ub classes\ub ne\ub dominantVertices\ub nccGraph\ub G144}, \texttt{card\ub dominantVertices\ub nccGraph\ub G144} \\
+Lemma~\ref{lem:order-72-obstruction} & \texttt{Counterexample144} & \texttt{no\ub nontrivial\ub dominant\ub of\ub le\ub sd16\ub card\ub eight} \\
+Thm.~\ref{thm:affine-minimality} & \texttt{Counterexample144} & \texttt{affine\ub orbit\ub stabilizer\ub minimality} \\
 \midrule
-Prop.~\ref{prop:hierarchy-criteria} & \texttt{Hierarchy}, & \texttt{cyccGraph\_eq\_cccGraph\_iff}, \texttt{cccGraph\_eq\_nccGraph\_iff}, \\
- & \texttt{Characterization} & \texttt{forall\_isNilpotent\_closure\_iff\_commute\_iff\_all\_sylow\_abelian}, \\
- & & \texttt{cccGraph\_eq\_nccGraph\_of\_all\_sylow\_abelian} \\
-Thm.~\ref{thm:sep-12-a4} & \texttt{Hierarchy} & \texttt{card\_A4}, \texttt{hasElementaryAbelianSq\_A4}, \\
- & & \texttt{cyccGraph\_A4\_eq\_cccGraph\_A4}, \texttt{cyccGraph\_A4\_eq\_nccGraph\_A4}, \\
- & & \texttt{min\_order\_cyccGraph\_eq\_cccGraph\_with\_elem\_abelian\_sq} \\
-Thm.~\ref{thm:sep-24-sl23} & \texttt{Hierarchy} & \texttt{card\_SL2F3}, \texttt{exists\_nonabelian\_sylow\_SL2F3}, \\
- & & \texttt{cccGraph\_SL2F3\_eq\_nccGraph\_SL2F3}, \\
- & & \texttt{cyccGraph\_SL2F3\_eq\_nccGraph\_SL2F3}, \\
- & & \texttt{min\_order\_cccGraph\_eq\_nccGraph\_with\_nonabelian\_sylow} \\
+Prop.~\ref{prop:hierarchy-criteria} & \texttt{Hierarchy}, \texttt{Characterization} & \texttt{cyccGraph\ub eq\ub cccGraph\ub iff}, \texttt{cccGraph\ub eq\ub nccGraph\ub iff}, \texttt{forall\ub isNilpotent\ub closure\ub iff\ub commute\ub iff\ub all\ub sylow\ub abelian}, \texttt{cccGraph\ub eq\ub nccGraph\ub of\ub all\ub sylow\ub abelian} \\
+Thm.~\ref{thm:sep-12-a4} & \texttt{Hierarchy} & \texttt{card\ub A4}, \texttt{hasElementaryAbelianSq\ub A4}, \texttt{cyccGraph\ub A4\ub eq\ub cccGraph\ub A4}, \texttt{cyccGraph\ub A4\ub eq\ub nccGraph\ub A4}, \texttt{min\ub order\ub cyccGraph\ub eq\ub cccGraph\ub with\ub elem\ub abelian\ub sq} \\
+Thm.~\ref{thm:sep-24-sl23} & \texttt{Hierarchy} & \texttt{card\ub SL2F3}, \texttt{exists\ub nonabelian\ub sylow\ub SL2F3}, \texttt{cccGraph\ub SL2F3\ub eq\ub nccGraph\ub SL2F3}, \texttt{cyccGraph\ub SL2F3\ub eq\ub nccGraph\ub SL2F3}, \texttt{min\ub order\ub cccGraph\ub eq\ub nccGraph\ub with\ub nonabelian\ub sylow} \\
 \bottomrule
 \end{tabular}
 \end{table}
