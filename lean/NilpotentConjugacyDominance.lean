@@ -1,0 +1,7 @@
+module
+
+public import NilpotentConjugacyDominance.Basic
+public import NilpotentConjugacyDominance.Characterization
+public import NilpotentConjugacyDominance.Counterexample144
+public import NilpotentConjugacyDominance.Hierarchy
+public import NilpotentConjugacyDominance.AxiomAudit
