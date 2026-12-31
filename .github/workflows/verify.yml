@@ -22,7 +22,7 @@ jobs:
             exit 1
           fi
 
-      - name: Build Lean 4 + Mathlib4 package (includes 51-theorem #print axioms audit)
+      - name: Build Lean 4 + Mathlib4 package (includes 84-declaration #print axioms audit)
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
