@@ -20,6 +20,7 @@
 \newtheorem{example}[theorem]{Example}
 
 \DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Cyc}{Cyc}
 \DeclareMathOperator{\Nil}{Nil}
 \DeclareMathOperator{\Sol}{Sol}
 \DeclareMathOperator{\DV}{DV}
@@ -44,19 +45,19 @@
 \author{zxc676767} % Author placeholder; replace with full legal name prior to journal submission.
 
 \subjclass[2020]{Primary 20D60, 20E45; Secondary 05C25, 20D15, 68V20.}
-\keywords{Conjugacy class graphs, nilpotent conjugacy class graph, commuting conjugacy class graph, cyclic conjugacy class graph, dominant vertices, hypercentre, Lean 4 formalization.}
+\keywords{Conjugacy class graphs, nilpotent conjugacy class graph, commuting conjugacy class graph, cyclic conjugacy class graph, solvable conjugacy class graph, dominant vertices, cyclicizer, hypercentre, Lean 4 formalization.}
 
 \begin{abstract}
-Let $G$ be a finite group and let $\CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G)$ denote the cyclic, commuting, and nilpotent conjugacy class graphs of $G$, whose vertices are the conjugacy classes of $G$ and in which two distinct classes $C_1, C_2$ are adjacent whenever some $x \in C_1$ and $y \in C_2$ generate a cyclic, abelian, or nilpotent subgroup, respectively. In their 2024 survey (\emph{Expo.\ Math.}\ \textbf{42}(4), 125585), Cameron, Jannat, Nath, and Sharafdini asked for a description of the set $\DV(\NCC(G))$ of dominant vertices of $\NCC(G)$ (Problem~2.5), posed the $\NCC$-analogue of Problem~6.1 characterizing non-nilpotent groups with $|\DV(\NCC(G))| = 2$, and asked in Section~6 for conditions under which equalities hold in the conjugacy class graph hierarchy.
+Let $G$ be a finite group and let $\CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G) \subseteq \SCC(G)$ denote the cyclic, commuting, nilpotent, and solvable conjugacy class graphs of $G$, whose vertices are the conjugacy classes of $G$ and in which two distinct classes $C_1, C_2$ are adjacent whenever some $x \in C_1$ and $y \in C_2$ generate a cyclic, abelian, nilpotent, or solvable subgroup, respectively. In their 2024 survey (\emph{Expo.\ Math.}\ \textbf{42}(4), 125585), Cameron, Jannat, Nath, and Sharafdini asked for a description of the set $\DV(\NCC(G))$ of dominant vertices of $\NCC(G)$ (Problem~2.5), posed the $\NCC$-analogue of Problem~6.1 characterizing non-nilpotent groups with $|\DV(\NCC(G))| = 2$, and asked in Section~6 for conditions under which equalities hold in the four-graph hierarchy.
 
-We resolve these questions through three main results. First, we establish an exact primary and Sylow-theoretic characterization of $\DV(\NCC(G))$: a conjugacy class $g^G$ of a $p$-element $g \in G$ is dominant in $\NCC(G)$ if and only if its centralizer $C_G(g)$ meets every conjugacy class of $p'$-elements of $G$; moreover, $\DV(\NCC(G))$ is closed under taking powers and primary components, and any $p$-element $g$ with $g^G \in \DV(\NCC(G))$ must lie in the centre $Z(G)$ whenever the Sylow $p$-subgroups of $G$ are abelian. Second, we disprove the natural hypercentre heuristic $\DV(\NCC(G)) \stackrel{?}{=} \Cl(Z_\infty(G))$ by showing that the $144$-element affine semidirect product $G_{144} = \FF_3^2 \rtimes SD_{16}$ has trivial centre and trivial hypercentre $Z_\infty(G_{144}) = \Nil(G_{144}) = \{1\}$, yet satisfies $\DV(\NCC(G_{144})) = \{1^{G_{144}}, (0, s)^{G_{144}}\}$ of size $2$ (where $s = \mathrm{diag}(1, 2)$ is a reflection), and we prove that $144$ is the sharp minimum order among all centreless affine semidirect products $\FF_q^d \rtimes P$ ($p \neq q$ primes, $P \le \GL_d(\FF_q)$ a $p$-group) admitting a non-trivial dominant class. Third, we give necessary and sufficient criteria for $\CyCC(G) = \CCC(G)$ and $\CCC(G) = \NCC(G)$ and establish both sharp minimum-order separations from Cameron's element-graph conditions: $A_4$ (order $12$, sharp minimum) contains $\ZZ_2 \times \ZZ_2$ yet satisfies $\CyCC(A_4) = \CCC(A_4)$, and $\SL_2(\FF_3)$ (order $24$, sharp minimum) has non-abelian Sylow $2$-subgroup $Q_8$ yet satisfies $\CCC(\SL_2(\FF_3)) = \NCC(\SL_2(\FF_3))$. Every definition, lemma, and theorem is unconditionally formalized and verified in the Lean~4 theorem prover against \texttt{Mathlib4} (\texttt{v4.37.1}) and cross-checked by a standalone Rust verification suite.
+We resolve these questions across the entire hierarchy. First, at the cyclic end we prove without the Fundamental Theorem of Finite Abelian Groups that the cyclicizer $\Cyc(G)$ is a central subgroup satisfying $\DV(\CyCC(G)) = \Cl(\Cyc(G))$, that $\CyCC(G)$ is complete if and only if $G$ is cyclic, and that $Q_8$ and $D_8$ already separate $|\DV(\CyCC(G))|$ from $|Z(G)|$. Second, for $\NCC(G)$ we prove that a class $g^G$ of a $p$-element $g \in G$ lies in $\DV(\NCC(G))$ if and only if $C_G(g)$ meets every conjugacy class of $p'$-elements of $G$; moreover, $\DV(\NCC(G))$ is closed under powers and primary components, and any dominant $p$-element $g$ lies in $Z(G)$ whenever the Sylow $p$-subgroups of $G$ are abelian. Third, we disprove the hypercentre heuristic $\DV(\NCC(G)) \stackrel{?}{=} \Cl(Z_\infty(G))$ via the $144$-element solvable affine group $G_{144} = \FF_3^2 \rtimes SD_{16}$, proving $Z(G_{144}) = Z_\infty(G_{144}) = \Nil(G_{144}) = \{1\}$ while $\DV(\NCC(G_{144})) = \{1^{G_{144}}, (0, s)^{G_{144}}\}$ has size $2$, establish that $144$ is the sharp minimum order among all centreless affine $p$-group actions $\FF_q^d \rtimes P$ ($p \neq q$), and prove direct-product multiplicativity $\DV(\NCC(G_1 \times G_2)) \simeq \DV(\NCC(G_1)) \times \DV(\NCC(G_2))$, showing that $G_{144}^m$ is a finite solvable group with $Z_\infty(G_{144}^m) = \{1\}$ yet $|\DV(\NCC(G_{144}^m))| = 2^m$ for every $m \in \NN$. Fourth, we give exact equality criteria across all three steps of the hierarchy, prove sharp minimum-order separations from Cameron's element-graph conditions at orders $12$ ($A_4$) and $24$ ($\SL_2(\FF_3)$), prove without the Classification of Finite Simple Groups (CFSG) that for every finite solvable group $\NCC(G)$ is complete iff $\NCC(G) = \SCC(G)$ iff $G$ is nilpotent, and show $\CyCC(A_5) = \CCC(A_5) = \NCC(A_5) \neq \SCC(A_5)$. Every theorem is unconditionally formalized in Lean~4 (\texttt{Mathlib4} \texttt{v4.37.1}) and cross-checked by a standalone Rust suite.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Associating combinatorial graphs to finite groups provides a rich bridge between group structure and graph invariants; see Cameron~\cite{Cameron2022} for a comprehensive treatment of element-level graphs. Given a group-theoretic property $\mathcal{P}$ (such as being cyclic, abelian, nilpotent, or solvable), the \emph{$\mathcal{P}$ graph} of a finite group $G$ has vertex set $G$, with distinct elements $x, y \in G$ adjacent whenever $\langle x, y \rangle$ is a $\mathcal{P}$ group. Passing from elements to conjugacy classes $\Cl(G) = \{g^G : g \in G\}$ yields the \emph{$\mathcal{P}$ conjugacy class graph} (\emph{$\mathcal{P}$CC-graph}) of $G$, introduced for commutativity by Herzog, Longobardi, and Maj~\cite{HLM2009}, studied for nilpotency by Mohammadian, Erfanian, and Farrokhi~\cite{MEF2017}, studied for solvability by Bhowal, Cameron, Nath, and Sambale~\cite{BCNS2023,BCNS2024}, and recently investigated for cyclicity by Lewis and Mohammadian~\cite{LM2025}. In this paper we focus on the first three terms of the spanning-subgraph hierarchy surveyed by Cameron, Jannat, Nath, and Sharafdini~\cite[eq.~(2)]{CJNS2024}:
+Associating combinatorial graphs to finite groups provides a rich bridge between group structure and graph invariants; see Cameron~\cite{Cameron2022} for a comprehensive treatment of element-level graphs. Given a group-theoretic property $\mathcal{P}$ (such as being cyclic, abelian, nilpotent, or solvable), the \emph{$\mathcal{P}$ graph} of a finite group $G$ has vertex set $G$, with distinct elements $x, y \in G$ adjacent whenever $\langle x, y \rangle$ is a $\mathcal{P}$ group. Passing from elements to conjugacy classes $\Cl(G) = \{g^G : g \in G\}$ yields the \emph{$\mathcal{P}$ conjugacy class graph} (\emph{$\mathcal{P}$CC-graph}) of $G$, introduced for commutativity by Herzog, Longobardi, and Maj~\cite{HLM2009}, studied for nilpotency by Mohammadian, Erfanian, and Farrokhi~\cite{MEF2017}, studied for solvability by Bhowal, Cameron, Nath, and Sambale~\cite{BCNS2023,BCNS2024}, and recently investigated for cyclicity by Lewis and Mohammadian~\cite{LM2025}. In this paper we study the full four-graph spanning-subgraph hierarchy surveyed by Cameron, Jannat, Nath, and Sharafdini~\cite[eq.~(2)]{CJNS2024}:
 \begin{equation}\label{eq:cc-hierarchy}
   \CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G) \subseteq \SCC(G),
 \end{equation}
@@ -64,38 +65,42 @@ where $\CyCC(G)$, $\CCC(G)$, $\NCC(G)$, and $\SCC(G)$ denote the cyclic, commuti
 
 A vertex of a simple graph $\Gamma$ is \emph{dominant} if it is adjacent to every other vertex of $\Gamma$; we write $\DV(\Gamma)$ for the set of dominant vertices of $\Gamma$. Determining $\DV(\Gamma)$ is foundational for studying connectivity and diameter, because $\Gamma$ has diameter at most $2$ whenever $\DV(\Gamma) \neq \emptyset$, so meaningful connectivity questions require deleting $\DV(\Gamma)$ (see~\cite[Section~1 and Problem~6.2]{CJNS2024}). Equivalently, $\DV(\Gamma)$ is the set of isolated vertices of the complement graph $\overline{\Gamma}$~\cite[Problem~6.3]{CJNS2024}.
 
-For element-level graphs, the dominant vertices of the commuting, nilpotent, and solvable graphs of a finite group $G$ are classical characteristic subgroups: the centre $Z(G)$, the hypercentre $Z_\infty(G) = \Nil(G)$, and the solvable radical $\Sol(G)$, respectively~\cite[Theorem~11.2]{Cameron2022}. Since each of these subgroups is a union of conjugacy classes, one might expect the dominant vertices of the corresponding conjugacy class graphs to be $\Cl(Z(G))$, $\Cl(Z_\infty(G))$, and $\Cl(\Sol(G))$. As observed in~\cite[Proposition~2.6]{CJNS2024}, Jordan's theorem on unions of conjugates confirms this expectation for the commuting conjugacy class graph: $\DV(\CCC(G)) = \Cl(Z(G))$. By contrast, for the solvable conjugacy class graph, $\PSL_2(\FF_{2^a})$ ($a \ge 2$) has trivial solvable radical yet its involution class is dominant in $\SCC(G)$ because every element is inverted by an involution and dihedral groups are solvable~\cite[Section~2]{CJNS2024}. For the nilpotent conjugacy class graph $\NCC(G)$, however, dihedral groups of non-2-power order are not nilpotent, so the $\PSL_2(\FF_{2^a})$ mechanism fails completely, leaving the structure of $\DV(\NCC(G))$ open.
+For element-level graphs, the dominant vertices of the cyclic, commuting, nilpotent, and solvable graphs of a finite group $G$ are four classical characteristic subgroups: the cyclicizer $\Cyc(G)$, the centre $Z(G)$, the hypercentre $Z_\infty(G) = \Nil(G)$, and the solvable radical $\Sol(G)$, respectively~\cite[Theorem~11.2]{Cameron2022}. Since each of these subgroups is a union of conjugacy classes, one might expect the dominant vertices of the corresponding conjugacy class graphs to be $\Cl(\Cyc(G))$, $\Cl(Z(G))$, $\Cl(Z_\infty(G))$, and $\Cl(\Sol(G))$. As observed in~\cite[Proposition~2.6]{CJNS2024}, Jordan's theorem on unions of conjugates confirms this expectation for the commuting conjugacy class graph: $\DV(\CCC(G)) = \Cl(Z(G))$. By contrast, for the solvable conjugacy class graph, $\PSL_2(\FF_{2^a})$ ($a \ge 2$) has trivial solvable radical yet its involution class is dominant in $\SCC(G)$ because every element is inverted by an involution and dihedral groups are solvable~\cite[Section~2]{CJNS2024}. For the nilpotent conjugacy class graph $\NCC(G)$, however, dihedral groups of non-2-power order are not nilpotent, so the $\PSL_2(\FF_{2^a})$ mechanism fails completely, leaving the structure of $\DV(\NCC(G))$ open.
 
 In their 2024 survey~\cite{CJNS2024}, Cameron, Jannat, Nath, and Sharafdini posed the following open problems concerning $\NCC(G)$ and the hierarchy~\eqref{eq:cc-hierarchy}:
 \begin{enumerate}[label=\rm(\Roman*),leftmargin=2.2em]
   \item \textbf{Dominant vertices of $\NCC(G)$} (\cite[Problem~2.5]{CJNS2024}, equivalently~\cite[Problem~6.3]{CJNS2024} for $\overline{\NCC(G)}$): \emph{Describe the set $\DV(\NCC(G))$ of dominant vertices of the nilpotent conjugacy class graph of a finite group $G$.} In particular, does the hypercentre inclusion $\Cl(\Nil(G)) \subseteq \DV(\NCC(G))$ noted in~\cite[Section~6]{CJNS2024} always hold with equality?
-  \item \textbf{Size-$2$ dominant vertex sets} (the $\NCC$-analogue of~\cite[Problem~6.1]{CJNS2024}, posed immediately preceding Problem~6.1 in~\cite[Section~6]{CJNS2024}): \emph{Do there exist non-nilpotent finite groups $G$---and in particular groups with trivial hypercentre $Z_\infty(G) = \{1\}$---such that $|\DV(\NCC(G))| = 2$?}
-  \item \textbf{Equalities in the conjugacy class graph hierarchy} (\cite[Section~6, paragraph~1]{CJNS2024}): \emph{Obtain conditions for holding equalities in the hierarchy~\eqref{eq:cc-hierarchy}; in particular, compare $\CyCC(G) = \CCC(G)$ and $\CCC(G) = \NCC(G)$ with Cameron's element-graph characterizations~\cite{Cameron2022}.}
+  \item \textbf{Size-$2$ and higher dominant vertex sets} (the $\NCC$-analogue of~\cite[Problem~6.1]{CJNS2024}, posed immediately preceding Problem~6.1 in~\cite[Section~6]{CJNS2024}): \emph{Do there exist non-nilpotent finite groups $G$---and in particular groups with trivial hypercentre $Z_\infty(G) = \{1\}$---such that $|\DV(\NCC(G))| = 2$ (or arbitrarily large)?}
+  \item \textbf{Equalities in the conjugacy class graph hierarchy} (\cite[Section~6, paragraph~1]{CJNS2024}): \emph{Obtain conditions for holding equalities in the hierarchy~\eqref{eq:cc-hierarchy}; in particular, compare $\CyCC(G) = \CCC(G)$, $\CCC(G) = \NCC(G)$, and $\NCC(G) = \SCC(G)$ with Cameron's element-graph characterizations~\cite{Cameron2022}.}
 \end{enumerate}
 (We remark that a separate connectivity question~\cite[Problem~4.4]{CJNS2024}, asking whether $\CCC(G) = \NCC(G)$ holds if and only if $\NCC(G)[\Cl(G \setminus \{1\})]$ is disconnected, was recently answered negatively by Fried~\cite{Fried2026} via $\mathrm{SmallGroup}(72, 41) \cong \FF_3^2 \rtimes Q_8$ in the other direction, whereas any group with connected $\NCC(G)[\Cl(G \setminus \{1\})]$ and abelian Sylow subgroups---or $\SL_2(\FF_3)$ in Theorem~\ref{thm:sep-24-sl23} below---already satisfies $\CCC(G) = \NCC(G)$ while being connected. Interestingly, $\FF_3^2 \rtimes Q_8$ reappears naturally in our Lemma~\ref{lem:order-72-obstruction} as one of the two non-abelian order-$72$ boundary cases where $|\DV(\NCC(G))| = 1$.)
 
 \subsection*{Summary of Main Results}
-We resolve Problems~(I)--(III) completely:
+We resolve Problems~(I)--(III) completely across all four graphs in~\eqref{eq:cc-hierarchy}, using purely elementary and CFSG-free methods throughout:
 \begin{enumerate}[label=\rm(\arabic*),leftmargin=2em]
+  \item \textbf{Exact Dominance and Completeness of $\CyCC(G)$ (Section~\ref{sec:preliminaries}).}
+  In Theorem~\ref{thm:cycc-dominance-completeness}, we give an elementary proof (without the Fundamental Theorem of Finite Abelian Groups) that the cyclicizer $\Cyc(G) = \{g \in G : \langle g, h \rangle \text{ is cyclic for all } h \in G\}$ is a central subgroup of every finite group $G$, satisfies $\DV(\CyCC(G)) = \Cl(\Cyc(G))$ with $|\DV(\CyCC(G))| = |\Cyc(G)|$, and that $\CyCC(G)$ is complete if and only if $G$ is cyclic. Proposition~\ref{prop:order8-cycc-sep} shows that the order-$8$ groups $Q_8$ and $D_8$ already separate cyclic dominance from centrality ($|\DV(\CyCC(Q_8))| = 2 = |Z(Q_8)|$ whereas $|\DV(\CyCC(D_8))| = 1 < 2 = |Z(D_8)|$).
   \item \textbf{Sylow-in-Centralizer and Primary Characterizations of $\DV(\NCC(G))$ (Section~\ref{sec:characterization}).}
-  In Theorem~\ref{thm:sylow-in-centralizer}, we prove that for any prime $p$ and any $p$-element $g \in G$, the class $g^G$ belongs to $\DV(\NCC(G))$ if and only if the centralizer $C_G(g)$ meets every conjugacy class of $p'$-elements of $G$. Combining this with power closure (Proposition~\ref{prop:power-closure}) yields the \emph{Abelian-Sylow Centrality Obstruction} (Theorem~\ref{thm:abelian-sylow-obstruction}): if $g$ is a $p$-element with $g^G \in \DV(\NCC(G))$ and the Sylow $p$-subgroups of $G$ are abelian, then $g \in Z(G)$. For elements $g \in G$ of arbitrary mixed order, Theorem~\ref{thm:general-primary} gives an exact necessary and sufficient criterion in terms of primary components, and Corollary~\ref{cor:abelian-sylow-collapse} proves that whenever $\CCC(G) = \NCC(G)$ (in particular, whenever all Sylow subgroups of $G$ are abelian), $\DV(\NCC(G)) = \Cl(Z(G))$ and $Z_\infty(G) = \Nil(G) = Z(G)$.
-  \item \textbf{Disproof of $\DV(\NCC(G)) = \Cl(\Nil(G))$ and Sharp Affine Minimality at Order $144$ (Section~\ref{sec:counterexample}).}
-  In Theorem~\ref{thm:g144-main}, we construct the $144$-element affine semidirect product $G_{144} = \FF_3^2 \rtimes SD_{16}$, where $SD_{16} = \CO_2(\FF_3) \le \GL_2(\FF_3)$ is a Sylow $2$-subgroup of order $16$, and prove algebraically via Theorem~\ref{thm:sylow-in-centralizer} that $Z(G_{144}) = Z_\infty(G_{144}) = \Nil(G_{144}) = \{1\}$ whereas
+  In Theorem~\ref{thm:sylow-in-centralizer}, we prove that for any prime $p$ and any $p$-element $g \in G$, the class $g^G$ belongs to $\DV(\NCC(G))$ if and only if the centralizer $C_G(g)$ meets every conjugacy class of $p'$-elements of $G$. Combining this with power closure (Proposition~\ref{prop:power-closure}) yields the \emph{Abelian-Sylow Centrality Obstruction} (Theorem~\ref{thm:abelian-sylow-obstruction}): if $g$ is a $p$-element with $g^G \in \DV(\NCC(G))$ and the Sylow $p$-subgroups of $G$ are abelian, then $g \in Z(G)$. Theorem~\ref{thm:general-primary} characterizes $\DV(\NCC(G))$ for elements of arbitrary mixed order, and Corollary~\ref{cor:abelian-sylow-collapse} proves that whenever $\CCC(G) = \NCC(G)$ (in particular, whenever all Sylow subgroups of $G$ are abelian), $\DV(\NCC(G)) = \Cl(Z(G))$ and $Z_\infty(G) = \Nil(G) = Z(G)$.
+  \item \textbf{Disproof of $\DV(\NCC(G)) = \Cl(\Nil(G))$, Sharp Affine Minimality at Order $144$, and Unbounded Zero-Hypercentre Dominance (Section~\ref{sec:counterexample}).}
+  In Theorem~\ref{thm:g144-main}, we construct the $144$-element solvable affine semidirect product $G_{144} = \FF_3^2 \rtimes SD_{16}$, where $SD_{16} = \CO_2(\FF_3) \le \GL_2(\FF_3)$ is a Sylow $2$-subgroup of order $16$, and prove algebraically via Theorem~\ref{thm:sylow-in-centralizer} that $Z(G_{144}) = Z_\infty(G_{144}) = \Nil(G_{144}) = \{1\}$ whereas
   \[
     \DV(\NCC(G_{144})) = \{1^{G_{144}}, (0, s)^{G_{144}}\}, \qquad |\DV(\NCC(G_{144}))| = 2,
   \]
-  for the reflection $s = \mathrm{diag}(1, 2)$. Furthermore, Theorem~\ref{thm:affine-minimality} proves that across \emph{all} distinct primes $p \neq q$, dimensions $d \ge 1$, and $p$-subgroups $P \le \GL_d(\FF_q)$ with $Z(\FF_q^d \rtimes P) = \{1\}$ and $\DV(\NCC(\FF_q^d \rtimes P)) \neq \{1^G\}$, one has $|\FF_q^d \rtimes P| \ge 144$. The obstruction at $|G| = 72$ ($\FF_3^2 \rtimes D_8$ and $\FF_3^2 \rtimes Q_8$, Lemma~\ref{lem:order-72-obstruction}) is governed by a sharp orbit--stabilizer inequality $2 \times 2 = 4 < 8 = |\FF_3^2 \setminus \{0\}|$ that achieves equality $4 \times 2 = 8$ at $|SD_{16}| = 16$.
-  \item \textbf{Hierarchy Equalities and Minimum-Order Separations (Section~\ref{sec:hierarchy}).}
-  Proposition~\ref{prop:hierarchy-criteria} characterizes $\CyCC(G) = \CCC(G)$ and $\CCC(G) = \NCC(G)$. While Cameron~\cite{Cameron2022} showed that on elements $\mathrm{Cy}(G) = \mathrm{Comm}(G)$ holds iff $G$ contains no $\ZZ_p \times \ZZ_p$, and $\mathrm{Comm}(G) = \mathrm{Nil}(G)$ holds iff all Sylow subgroups of $G$ are abelian, we show that both implications are \emph{strictly one-way} for conjugacy class graphs and determine the exact minimum orders where separation occurs:
+  for the reflection $s = \mathrm{diag}(1, 2)$. Theorem~\ref{thm:affine-minimality} proves that across \emph{all} distinct primes $p \neq q$, dimensions $d \ge 1$, and $p$-subgroups $P \le \GL_d(\FF_q)$ with $Z(\FF_q^d \rtimes P) = \{1\}$ and $\DV(\NCC(\FF_q^d \rtimes P)) \neq \{1^G\}$, one has $|\FF_q^d \rtimes P| \ge 144$. Moreover, Proposition~\ref{prop:quotient-product-dv} proves quotient preservation and direct-product factorization $\DV(\NCC(G_1 \times G_2)) \simeq \DV(\NCC(G_1)) \times \DV(\NCC(G_2))$, yielding Theorem~\ref{thm:unbounded-zero-hypercentre}: for every $m \in \NN$, $G_{144}^m$ is a finite solvable group of order $144^m$ with $Z(G_{144}^m) = Z_\infty(G_{144}^m) = \Nil(G_{144}^m) = \{1\}$ yet $|\DV(\NCC(G_{144}^m))| = 2^m$.
+  \item \textbf{Four-Graph Hierarchy Equalities, Sharp Minimum-Order Separations, and CFSG-Free Solvable Collapse (Section~\ref{sec:hierarchy}).}
+  Proposition~\ref{prop:hierarchy-criteria} gives necessary and sufficient criteria for $\CyCC(G) = \CCC(G)$, $\CCC(G) = \NCC(G)$, and $\NCC(G) = \SCC(G)$. We prove:
   \begin{itemize}[leftmargin=1.5em]
-    \item Theorem~\ref{thm:sep-12-a4}: $G = A_4$ (order $12$) contains $V_4 \cong \ZZ_2 \times \ZZ_2$ yet satisfies $\CyCC(A_4) = \CCC(A_4) = \NCC(A_4)$, and every finite group $G$ containing $\ZZ_p \times \ZZ_p$ with $\CyCC(G) = \CCC(G)$ satisfies $|G| \ge 12$.
-    \item Theorem~\ref{thm:sep-24-sl23}: $G = \SL_2(\FF_3)$ (order $24$) has non-abelian Sylow $2$-subgroup $Q_8$ yet satisfies $\CyCC(\SL_2(\FF_3)) = \CCC(\SL_2(\FF_3)) = \NCC(\SL_2(\FF_3))$, and every finite group $G$ with a non-abelian Sylow subgroup satisfying $\CCC(G) = \NCC(G)$ has $|G| \ge 24$.
+    \item Theorem~\ref{thm:sep-12-a4}: $G = A_4$ (order $12$, sharp minimum) contains $V_4 \cong \ZZ_2 \times \ZZ_2$ yet satisfies $\CyCC(A_4) = \CCC(A_4) = \NCC(A_4)$.
+    \item Theorem~\ref{thm:sep-24-sl23}: $G = \SL_2(\FF_3)$ (order $24$, sharp minimum) has non-abelian Sylow $2$-subgroup $Q_8$ yet satisfies $\CyCC(\SL_2(\FF_3)) = \CCC(\SL_2(\FF_3)) = \NCC(\SL_2(\FF_3))$.
+    \item Theorem~\ref{thm:solvable-ncc-scc-collapse}: by an elementary CFSG-free induction using Theorem~\ref{thm:sylow-in-centralizer}, for every finite solvable group $G$, $\NCC(G)$ is complete if and only if $\NCC(G) = \SCC(G)$ if and only if $G$ is nilpotent.
+    \item Proposition~\ref{prop:a5-fourth-level}: for the smallest non-solvable group $A_5$ (order $60$), $\CyCC(A_5) = \CCC(A_5) = \NCC(A_5) \neq \SCC(A_5)$.
   \end{itemize}
 \end{enumerate}
 
-To guarantee absolute mathematical certainty, every definition, lemma, proposition, theorem, and corollary in Sections~\ref{sec:preliminaries}--\ref{sec:hierarchy} has been unconditionally formalized in Lean~4 (\texttt{v4.37.1}) using \texttt{Mathlib4} with zero unproved goals and zero custom axioms, and audited in Section~\ref{sec:verification} alongside an independent dependency-free Rust verification suite.
+Every definition, lemma, proposition, theorem, and corollary in Sections~\ref{sec:preliminaries}--\ref{sec:hierarchy} has been unconditionally formalized in Lean~4 (\texttt{v4.37.1}) against \texttt{Mathlib4} ($9$ files, $6{,}840$ lines, $84$ audited declarations) with zero unproved goals and zero custom axioms, and cross-checked in Section~\ref{sec:verification} by a standalone Rust verification suite ($1{,}363$ lines).
 
-\section{Preliminaries, Baseline Dominance, and the Hypercentre}\label{sec:preliminaries}
+\section{Preliminaries, Baseline Dominance, the Cyclicizer, and the Hypercentre}\label{sec:preliminaries}
 
 Throughout this paper, groups are written multiplicatively with identity $1$. For a group $G$ and $g \in G$, we write $g^G = \{x g x^{-1} : x \in G\}$ for the conjugacy class of $g$, $\Cl(G) = \{g^G : g \in G\}$ for the set of conjugacy classes of $G$, and $\Cl(S) = \{g^G : g \in S\}$ for any subset $S \subseteq G$. For $x, y \in G$, we write $[x, y] = x y x^{-1} y^{-1}$ for their commutator.
 
@@ -105,6 +110,7 @@ Let $G$ be a group. Each of the following is a simple undirected graph on the ve
   \item \emph{Cyclic conjugacy class graph} $\CyCC(G)$: $\langle x, y \rangle$ is cyclic.
   \item \emph{Commuting conjugacy class graph} $\CCC(G)$: $x y = y x$ (equivalently, $\langle x, y \rangle$ is abelian by Lemma~\ref{lem:commute-closure}).
   \item \emph{Nilpotent conjugacy class graph} $\NCC(G)$: $\langle x, y \rangle$ is nilpotent.
+  \item \emph{Solvable conjugacy class graph} $\SCC(G)$: $\langle x, y \rangle$ is solvable.
 \end{enumerate}
 For any simple graph $\Gamma = (V, E)$, its set of \emph{dominant vertices} is
 \[
@@ -123,17 +129,17 @@ If $\langle x, y \rangle$ is abelian, then its generators $x$ and $y$ commute. C
 \begin{proposition}\label{prop:hierarchy-inclusions}
 For every group $G$, one has the spanning-subgraph inclusions
 \[
-  \CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G),
+  \CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G) \subseteq \SCC(G),
 \]
 the dominant-vertex inclusions
 \[
-  \{1^G\} \subseteq \DV(\CyCC(G)) \subseteq \DV(\CCC(G)) \subseteq \DV(\NCC(G)),
+  \{1^G\} \subseteq \DV(\CyCC(G)) \subseteq \DV(\CCC(G)) \subseteq \DV(\NCC(G)) \subseteq \DV(\SCC(G)),
 \]
 and in particular $1^G \in \DV(\CyCC(G))$.
 \end{proposition}
 
 \begin{proof}
-Every cyclic group is abelian, and every abelian group is nilpotent of class at most $1$; hence Lemma~\ref{lem:commute-closure} yields $\CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G)$, and monotonicity of $\DV(\cdot)$ under edge-set inclusion is immediate. Finally, for any $y^G \neq 1^G$, we have $1 \in 1^G$, $y \in y^G$, and $\langle 1, y \rangle = \langle y \rangle$ is cyclic, so $1^G \in \DV(\CyCC(G))$.
+Every cyclic group is abelian, every abelian group is nilpotent of class at most $1$, and every nilpotent group is solvable (its lower central series bounds its derived series); hence Lemma~\ref{lem:commute-closure} yields $\CyCC(G) \subseteq \CCC(G) \subseteq \NCC(G) \subseteq \SCC(G)$, and monotonicity of $\DV(\cdot)$ under edge-set inclusion is immediate. Finally, for any $y^G \neq 1^G$, we have $1 \in 1^G$, $y \in y^G$, and $\langle 1, y \rangle = \langle y \rangle$ is cyclic, so $1^G \in \DV(\CyCC(G))$.
 \end{proof}
 
 As observed in~\cite[Section~2]{CJNS2024}, conjugation invariance allows one to fix a representative of one class when testing adjacency or dominance.
@@ -141,7 +147,7 @@ As observed in~\cite[Section~2]{CJNS2024}, conjugation invariance allows one to 
 \begin{lemma}\label{lem:conj-invariance}
 Let $G$ be a group and $g, h \in G$.
 \begin{enumerate}[label=\rm(\alph*)]
-  \item For $\Gamma \in \{\CyCC(G), \CCC(G), \NCC(G)\}$ corresponding to the two-generator property $\mathcal{P} \in \{\text{cyclic}, \text{abelian}, \text{nilpotent}\}$, the classes $g^G$ and $h^G$ are adjacent in $\Gamma$ if and only if $g^G \neq h^G$ and there exists $x \in G$ such that $\langle g, x h x^{-1} \rangle$ has property $\mathcal{P}$.
+  \item For $\Gamma \in \{\CyCC(G), \CCC(G), \NCC(G), \SCC(G)\}$ corresponding to the two-generator property $\mathcal{P} \in \{\text{cyclic}, \text{abelian}, \text{nilpotent}, \text{solvable}\}$, the classes $g^G$ and $h^G$ are adjacent in $\Gamma$ if and only if $g^G \neq h^G$ and there exists $x \in G$ such that $\langle g, x h x^{-1} \rangle$ has property $\mathcal{P}$.
   \item A conjugacy class $g^G$ lies in $\DV(\Gamma)$ if and only if for \emph{every} $h \in G$ (including $h \in g^G$) there exists $x \in G$ such that $\langle g, x h x^{-1} \rangle$ has property $\mathcal{P}$.
 \end{enumerate}
 \end{lemma}
@@ -153,7 +159,7 @@ Let $G$ be a group and $g, h \in G$.
 \]
 so taking $x = u^{-1} v$ preserves $\mathcal{P}$. The converse is immediate since $g \in g^G$ and $x h x^{-1} \in h^G$.
 
-(b) By~(a), $g^G \in \DV(\Gamma)$ holds iff the existential condition holds for all $h \in G$ with $h^G \neq g^G$. When $h^G = g^G$, write $h = c g c^{-1}$; choosing $x = c^{-1}$ gives $\langle g, x h x^{-1} \rangle = \langle g, g \rangle = \langle g \rangle$, which is cyclic, abelian, and nilpotent.
+(b) By~(a), $g^G \in \DV(\Gamma)$ holds iff the existential condition holds for all $h \in G$ with $h^G \neq g^G$. When $h^G = g^G$, write $h = c g c^{-1}$; choosing $x = c^{-1}$ gives $\langle g, x h x^{-1} \rangle = \langle g, g \rangle = \langle g \rangle$, which is cyclic, abelian, nilpotent, and solvable.
 \end{proof}
 
 To make our treatment completely self-contained (and mirror our unconditional formalization), we record the elementary counting proof of Jordan's union-of-conjugates lemma and its application to $\DV(\CCC(G))$.
@@ -180,6 +186,50 @@ Let $G$ be a finite group. Then $\DV(\CCC(G)) = \Cl(Z(G))$. Consequently, $\CCC(
 
 \begin{proof}
 If $g \in Z(G)$, then $g$ commutes with every element of $G$, so $g^G = \{g\} \in \DV(\CCC(G))$. Conversely, if $g^G \in \DV(\CCC(G))$, then by Lemma~\ref{lem:conj-invariance}(b) for every $h \in G$ there exists $x \in G$ with $x h x^{-1} \in C_G(g)$. Applying Lemma~\ref{lem:jordan} to $H = C_G(g)$ forces $C_G(g) = G$, i.e., $g \in Z(G)$. Finally, $\CCC(G)$ is complete iff every class is dominant, iff $G = Z(G)$, iff $G$ is abelian.
+\end{proof}
+
+We now establish the complete dominance and completeness theory at the cyclic end $\CyCC(G)$ of the hierarchy~\eqref{eq:cc-hierarchy}. Define the \emph{cyclicizer} of a group $G$ by
+\[
+  \Cyc(G) := \{g \in G : \langle g, h \rangle \text{ is cyclic for all } h \in G\}.
+\]
+
+\begin{theorem}[Dominance and Completeness of $\CyCC(G)$]\label{thm:cycc-dominance-completeness}
+Let $G$ be a finite group.
+\begin{enumerate}[label=\rm(\alph*)]
+  \item $\Cyc(G)$ is a subgroup of the centre $Z(G)$.
+  \item $\DV(\CyCC(G)) = \Cl(\Cyc(G))$, and $|\DV(\CyCC(G))| = |\Cyc(G)|$.
+  \item $\CyCC(G)$ is a complete graph if and only if $G$ is cyclic.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Clearly $1 \in \Cyc(G)$, and for every $g \in \Cyc(G)$ and $m \in \ZZ$, we have $g^m \in \Cyc(G)$ because $\langle g^m, h \rangle \le \langle g, h \rangle$ is a subgroup of a cyclic group and hence cyclic (in particular, $g^{-1} \in \Cyc(G)$). Moreover, for every $g \in \Cyc(G)$ and $h \in G$, $\langle g, h \rangle$ is cyclic and therefore abelian, so $g h = h g$; hence $\Cyc(G) \subseteq Z(G)$.
+
+To show constructively that $a, b \in \Cyc(G)$ implies $a b \in \Cyc(G)$ without invoking the structure theorem for finite abelian groups, we proceed in three short steps using the primary decomposition of Lemma~\ref{lem:primary-split} (whose proof in Section~\ref{sec:characterization} uses only the Chinese Remainder Theorem):
+\begin{enumerate}[label=\rm(\roman*)]
+  \item \emph{Two $p$-elements:} Suppose $a, b \in \Cyc(G)$ satisfy $a^{p^r} = b^{p^s} = 1$ ($p$ prime). Then $C := \langle a, b \rangle = \langle w \rangle$ is cyclic and abelian, and every element $u \in C$ satisfies $u^{p^{r+s}} = 1$, so $|w| = p^\gamma$ for some $\gamma \ge 0$. Write $|a| = p^\alpha$ and $|b| = p^\beta$ with $\alpha, \beta \le \gamma$. We cannot have both $\alpha < \gamma$ and $\beta < \gamma$, or else $\gamma \ge 1$ and both generators $a, b$ of $C$ would satisfy $u^{p^{\gamma - 1}} = 1$, forcing $w^{p^{\gamma - 1}} = 1$, a contradiction. Thus $|a| = |C|$ or $|b| = |C|$, so $C = \langle a \rangle$ or $C = \langle b \rangle$; hence $a b$ is a power of $a$ or $b$ and lies in $\Cyc(G)$ with $(a b)^{p^{r+s}} = 1$.
+  \item \emph{A $p$-element and a $p'$-element:} Suppose $u, v \in \Cyc(G)$ satisfy $u^{p^r} = 1$ and $\gcd(p, |v|) = 1$. Given any $h \in G$, decompose $h = h_1 h_2$ into commuting powers $h_1, h_2 \in \langle h \rangle$ with $h_1^{p^{s_1}} = 1$ and $\gcd(p, |h_2|) = 1$ via Lemma~\ref{lem:primary-split}(a). Then $C_1 := \langle u, h_1 \rangle \le \langle u, h \rangle$ is cyclic, say $C_1 = \langle c_1 \rangle$ with $|c_1| \mid p^{r + s_1}$, and $C_2 := \langle v, h_2 \rangle \le \langle v, h \rangle$ is cyclic, say $C_2 = \langle c_2 \rangle$ with $|c_2| \mid |v| \cdot |h_2|$ (so $\gcd(|c_1|, |c_2|) = 1$). Because $u, v \in Z(G)$ and $h_1, h_2 \in \langle h \rangle$, every generator of $C_1$ commutes with every generator of $C_2$, so $c_1 c_2 = c_2 c_1$. By the Chinese Remainder Theorem on the coprime moduli $|c_1|$ and $|c_2|$, both $c_1$ and $c_2$ are powers of $c_1 c_2$. Consequently, $u v \in \langle c_1 c_2 \rangle$ and $h = h_1 h_2 \in \langle c_1 c_2 \rangle$, so $\langle u v, h \rangle \le \langle c_1 c_2 \rangle$ is cyclic, proving $u v \in \Cyc(G)$.
+  \item \emph{Arbitrary elements:} For any $p$-element $a \in \Cyc(G)$ and arbitrary $b \in \Cyc(G)$, splitting $b = b_p b_{p'}$ into powers of $b$ (both in $\Cyc(G)$) gives $a b_p \in \Cyc(G)$ by~(i) and $a b = (a b_p) b_{p'} \in \Cyc(G)$ by~(ii). Finally, for arbitrary $a, b \in \Cyc(G)$, Lemma~\ref{lem:primary-split}(b) writes $a = \prod_{p \mid |a|} a_p$ with each $p$-primary power $a_p \in \Cyc(G)$, and induction along the prime factors of $|a|$ yields $a b \in \Cyc(G)$.
+\end{enumerate}
+
+(b) If $g \in \Cyc(G)$, taking $x = 1$ in Lemma~\ref{lem:conj-invariance}(b) gives $g^G \in \DV(\CyCC(G))$. Conversely, suppose $g^G \in \DV(\CyCC(G))$. By Proposition~\ref{prop:hierarchy-inclusions} and Proposition~\ref{prop:dv-ccc}, $g^G \in \DV(\CCC(G)) = \Cl(Z(G))$, so $g \in Z(G)$. For any $h \in G$, Lemma~\ref{lem:conj-invariance}(b) yields $x \in G$ such that $\langle g, x h x^{-1} \rangle$ is cyclic. Conjugating by $x^{-1}$ and using $x^{-1} g x = g$ (since $g \in Z(G)$) shows that
+\[
+  \langle g, h \rangle = x^{-1} \langle g, x h x^{-1} \rangle x
+\]
+is cyclic; hence $g \in \Cyc(G)$. Because $\Cyc(G) \le Z(G)$, every class in $\Cl(\Cyc(G))$ is a singleton $\{z\}$, giving $|\DV(\CyCC(G))| = |\Cyc(G)|$.
+
+(c) If $G$ is cyclic, every subgroup $\langle a, b \rangle \le G$ is cyclic, so $\CyCC(G)$ is complete. Conversely, suppose $\CyCC(G)$ is complete. Then every conjugacy class $x^G$ lies in $\DV(\CyCC(G))$, so $x \in \Cyc(G)$ for all $x \in G$ by~(b); in particular, $\langle x, y \rangle$ is cyclic for all $x, y \in G$. Choose an element $x \in G$ of maximum order in the finite set $G$. For any $y \in G$, since $\langle x, y \rangle$ is cyclic, write $\langle x, y \rangle = \langle z \rangle$ for some $z \in G$. Then $\langle x \rangle \le \langle z \rangle$, so $|x| \le |z|$; by maximality of $|x|$, we have $|z| = |x|$, forcing $\langle x \rangle = \langle z \rangle = \langle x, y \rangle$ and hence $y \in \langle x \rangle$. Thus $G = \langle x \rangle$ is cyclic.
+\end{proof}
+
+\begin{proposition}[Order-$8$ Cyclicizer Separation: $Q_8$ vs.\ $D_8$]\label{prop:order8-cycc-sep}
+The quaternion group $Q_8$ and dihedral group $D_8$ of order $8$ both satisfy $|Z(G)| = |\DV(\CCC(G))| = 2$, whereas
+\[
+  |\DV(\CyCC(Q_8))| = 2 \quad\text{and}\quad |\DV(\CyCC(D_8))| = 1.
+\]
+\end{proposition}
+
+\begin{proof}
+In $Q_8$, $Z(Q_8) = \{1, -1\}$ has order $2$, and every element $h \in Q_8 \setminus \{1, -1\}$ has order $4$ with $h^2 = -1$, so $\langle -1, h \rangle = \langle h \rangle$ is cyclic; thus $\Cyc(Q_8) = Z(Q_8)$ and $|\DV(\CyCC(Q_8))| = 2$ by Theorem~\ref{thm:cycc-dominance-completeness}(b). In $D_8$, $Z(D_8) = \{1, z\}$ also has order $2$ (generated by the $180^\circ$ rotation $z$), but for any reflection $s \in D_8$, the subgroup $\langle z, s \rangle \cong \ZZ_2 \times \ZZ_2$ contains three distinct solutions $\{1, z, s\}$ to $u^2 = 1$ and is therefore not cyclic; hence $z \notin \Cyc(D_8)$, forcing $\Cyc(D_8) = \{1\}$ and $|\DV(\CyCC(D_8))| = 1$.
 \end{proof}
 
 Recall that the \emph{upper central series} $\{Z_n(G)\}_{n \ge 0}$ of a group $G$ is defined recursively by $Z_0(G) = \{1\}$ and
@@ -242,7 +292,7 @@ Then $k_1 + k_2 \equiv 1 \pmod{p^b}$ and $k_1 + k_2 \equiv 1 \pmod{m}$, so $k_1 
 
 We now prove our first flagship theorem, which reduces nilpotent dominance of a $p$-element to a pure commutation condition on $p'$-elements via Sylow's theorem inside centralizers.
 
-\begin{theorem}[Sylow-in-Centralizer Characterization of Prime-Power Dominant Classes]\label{thm:sylow-in-centralizer}
+\begin{theorem}[Sylow-in-Centralizer Characterization]\label{thm:sylow-in-centralizer}
 Let $G$ be a finite group, $p$ a prime, and $g \in G$ a $p$-element ($|g| = p^k$ for some $k \in \NN$). Then $g^G \in \DV(\NCC(G))$ if and only if the centralizer $C_G(g)$ meets every conjugacy class of $p'$-elements of $G$; that is,
 \begin{equation}\label{eq:sylow-in-cent}
   \forall u \in G,\quad \gcd(p, |u|) = 1 \implies \exists x \in G,\; g (x u x^{-1}) = (x u x^{-1}) g.
@@ -307,7 +357,7 @@ Because $P$ is a $p$-subgroup of $G$, Sylow's first theorem in $G$ embeds $P \le
 
 We also establish the general primary characterization of $\DV(\NCC(G))$ for elements of arbitrary mixed order.
 
-\begin{theorem}[General Primary Characterization of $\DV(\NCC(G))$]\label{thm:general-primary}
+\begin{theorem}[General Primary Characterization]\label{thm:general-primary}
 Let $G$ be a finite group and $g \in G$. Then $g^G \in \DV(\NCC(G))$ if and only if for every $h \in G$ there exists $x \in G$ such that:
 \begin{enumerate}[label=\rm(\roman*)]
   \item for all distinct primes $p \neq q$, the primary components $g_p$ and $x h_q x^{-1}$ commute; and
@@ -345,9 +395,9 @@ Now assume $\CCC(G) = \NCC(G)$. By Proposition~\ref{prop:dv-ccc}, $\DV(\NCC(G)) 
 Since each central conjugacy class $z^G$ ($z \in Z(G)$) is a singleton $\{z\}$, any element $g \in \Nil(G)$ has $g^G \in \Cl(Z(G))$, forcing $g \in Z(G)$. Thus $Z(G) \subseteq Z_\infty(G) \subseteq \Nil(G) \subseteq Z(G)$.
 \end{proof}
 
-\section{Disproof of the Hypercentre Equality and Affine Minimality}\label{sec:counterexample}
+\section{Disproof of the Hypercentre Equality, Affine Minimality, and Unbounded Zero-Hypercentre Dominance}\label{sec:counterexample}
 
-Corollary~\ref{cor:abelian-sylow-collapse} reveals that any finite group $G$ satisfying $\Cl(\Nil(G)) \subsetneq \DV(\NCC(G))$ must possess at least one non-abelian Sylow $p$-subgroup $P$ (requiring $|P| \ge p^3 \ge 8$) interacting non-trivially with a $p'$-normal structure. We now construct a $144$-element affine semidirect product realizing this phenomenon with trivial hypercentre, determine its exact dominant vertex set of size $2$, and prove that $144$ is the sharp minimum order among all centreless affine $p$-group actions.
+Corollary~\ref{cor:abelian-sylow-collapse} reveals that any finite group $G$ satisfying $\Cl(\Nil(G)) \subsetneq \DV(\NCC(G))$ must possess at least one non-abelian Sylow $p$-subgroup $P$ (requiring $|P| \ge p^3 \ge 8$) interacting non-trivially with a $p'$-normal structure. We now construct a $144$-element solvable affine semidirect product realizing this phenomenon with trivial hypercentre, determine its exact dominant vertex set of size $2$, prove that $144$ is the sharp minimum order among all centreless affine $p$-group actions, and show via direct-product multiplicativity that $|\DV(\NCC(G))|$ is completely unbounded even on finite solvable groups with $Z_\infty(G) = \{1\}$.
 
 Let $\FF_3 = \ZZ / 3\ZZ$ and consider the conformal orthogonal group
 \[
@@ -371,7 +421,7 @@ The subset $SD_{16} \subseteq \GL_2(\FF_3)$ is a Sylow $2$-subgroup of $\GL_2(\F
 If $M_1^T M_1 = \varepsilon_1 I$ and $M_2^T M_2 = \varepsilon_2 I$ with $\varepsilon_1, \varepsilon_2 \in \{\pm 1\}$, then $(M_1 M_2)^T (M_1 M_2) = M_2^T (\varepsilon_1 I) M_2 = \varepsilon_1 \varepsilon_2 I$ and $M_1^{-1} = \varepsilon_1 M_1^T$ satisfies $(M_1^{-1})^T M_1^{-1} = \varepsilon_1 I$; thus $SD_{16} \le \GL_2(\FF_3)$. For any $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{Mat}_{2 \times 2}(\FF_3)$, every nonzero first column $(a, c) \in \FF_3^2 \setminus \{0\}$ ($8$ choices) has $a^2 + c^2 \in \{1, 2\} = \FF_3^\times$, and the orthogonality and equal-norm conditions $a b + c d = 0$, $b^2 + d^2 = a^2 + c^2$ admit exactly $2$ solutions $(b, d) = \pm(-c, a)$, giving $|SD_{16}| = 8 \times 2 = 16$. Since $|\GL_2(\FF_3)| = (3^2 - 1)(3^2 - 3) = 48 = 2^4 \cdot 3$, $SD_{16}$ is a Sylow $2$-subgroup of $\GL_2(\FF_3)$, and $|G_{144}| = 3^2 \cdot 16 = 144$. Finally, $(0, s) \neq (0, I)$ and $(0, s)^2 = (0, s^2) = (0, I)$.
 \end{proof}
 
-\begin{theorem}[Disproof of $\DV(\NCC(G)) = \Cl(\Nil(G))$ and Solution to the $\NCC$-Analogue of Problem~6.1]\label{thm:g144-main}
+\begin{theorem}[Order-$144$ Hypercentre Disproof]\label{thm:g144-main}
 For the $144$-element group $G_{144} = \FF_3^2 \rtimes SD_{16}$ and the reflection $s = \mathrm{diag}(1, 2) \in SD_{16}$:
 \begin{enumerate}[label=\rm(\alph*)]
   \item $Z(G_{144}) = \{1\}$, $Z_\infty(G_{144}) = \{1\}$, and $\Nil(G_{144}) = \{1\}$.
@@ -454,7 +504,7 @@ Suppose for contradiction that $g^G \in \DV(\NCC(G))$ with $g \neq 1$. Since $|G
 \end{itemize}
 \end{proof}
 
-\begin{theorem}[Affine Orbit--Stabilizer Minimality Theorem]\label{thm:affine-minimality}
+\begin{theorem}[Affine Orbit--Stabilizer Minimality]\label{thm:affine-minimality}
 Let $q$ and $p$ be distinct primes, $d \ge 1$ an integer, and $P \le \GL_d(\FF_q)$ a $p$-group such that $G = \FF_q^d \rtimes P$ satisfies $Z(G) = \{1\}$ and $\DV(\NCC(G)) \neq \{1^G\}$. Then
 \[
   |G| \ge 144,
@@ -484,14 +534,57 @@ Since $P$ is a non-abelian $p$-group, we cannot have $|P| \in \{1, p, p^2\}$ (al
 In every valid case, $|G| \ge 144$.
 \end{proof}
 
-\section{Equalities and Minimum-Order Separations in the Hierarchy}\label{sec:hierarchy}
+Next we analyze how dominant vertices behave under quotients and direct products, showing that the gap between $\DV(\NCC(G))$ and $\Cl(Z_\infty(G))$ can be made arbitrarily large even on finite solvable groups with trivial hypercentre.
+
+\begin{proposition}[Quotient Preservation and Direct-Product Factorization]\label{prop:quotient-product-dv}
+\leavevmode
+\begin{enumerate}[label=\rm(\alph*)]
+  \item Let $f : G \to Q$ be a surjective group homomorphism. For each $\Gamma \in \{\CyCC, \CCC, \NCC\}$ and every $g \in G$, if $g^G \in \DV(\Gamma(G))$, then $f(g)^Q \in \DV(\Gamma(Q))$.
+  \item Let $G_1$ and $G_2$ be groups. Under the canonical bijection $\Cl(G_1 \times G_2) \simeq \Cl(G_1) \times \Cl(G_2)$ sending $(g_1, g_2)^{G_1 \times G_2} \mapsto (g_1^{G_1}, g_2^{G_2})$, one has
+  \begin{align*}
+    &(g_1, g_2)^{G_1 \times G_2} \in \DV(\NCC(G_1 \times G_2)) \\
+    &\qquad \Longleftrightarrow\; g_1^{G_1} \in \DV(\NCC(G_1)) \;\text{ and }\; g_2^{G_2} \in \DV(\NCC(G_2)),
+  \end{align*}
+  so $|\DV(\NCC(G_1 \times G_2))| = |\DV(\NCC(G_1))| \cdot |\DV(\NCC(G_2))|$. More generally, for any finite index set $I$ and group $H$, $\DV(\NCC(H^I)) \simeq \DV(\NCC(H))^I$.
+  \item If $Z(G_1) = \{1\}$ and $Z(G_2) = \{1\}$, then $Z(G_1 \times G_2) = \{1\}$ and $Z_\infty(G_1 \times G_2) = \{1\}$; moreover, $\Nil(G_1 \times G_2) = \Nil(G_1) \times \Nil(G_2)$ for all groups $G_1, G_2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Given $q \in Q$, pick $h \in G$ with $f(h) = q$. By Lemma~\ref{lem:conj-invariance}(b), there exists $x \in G$ such that $K := \langle g, x h x^{-1} \rangle$ is cyclic, abelian, or nilpotent, respectively. Then $f(K) = \langle f(g), f(x) q f(x)^{-1} \rangle \le Q$ is a homomorphic image of $K$ and inherits the same property.
+
+(b) The forward direction follows immediately by applying~(a) to the surjective coordinate projections $\pi_i : G_1 \times G_2 \to G_i$ ($i = 1, 2$). Conversely, suppose $g_i^{G_i} \in \DV(\NCC(G_i))$ for $i = 1, 2$, and let $(h_1, h_2) \in G_1 \times G_2$. Choose $x_i \in G_i$ such that $K_i := \langle g_i, x_i h_i x_i^{-1} \rangle \le G_i$ is nilpotent ($i = 1, 2$). Then
+\[
+  \bigl\langle (g_1, g_2),\, (x_1, x_2)(h_1, h_2)(x_1, x_2)^{-1} \bigr\rangle \le K_1 \times K_2
+\]
+is a subgroup of a direct product of two nilpotent groups and is therefore nilpotent. The finite-product statement for $H^I$ follows identically since any finite direct product $\prod_{i \in I} K_i$ of nilpotent groups is nilpotent (of class $\max_{i \in I} c(K_i)$).
+
+(c) Since $Z(G_1 \times G_2) = Z(G_1) \times Z(G_2)$, triviality of $Z(G_1)$ and $Z(G_2)$ forces $Z(G_1 \times G_2) = \{1\}$, whence $Z_\infty(G_1 \times G_2) = \{1\}$ by Proposition~\ref{prop:hypercentre-inclusions}(b). Finally, $(g_1, g_2) \in \Nil(G_1 \times G_2)$ implies $g_1 \in \Nil(G_1)$ and $g_2 \in \Nil(G_2)$ by testing against $(h_1, 1)$ and $(1, h_2)$ and projecting, while the converse follows from $\langle (g_1, g_2), (h_1, h_2) \rangle \le \langle g_1, h_1 \rangle \times \langle g_2, h_2 \rangle$.
+\end{proof}
+
+\begin{theorem}[Unbounded Zero-Hypercentre Dominance]\label{thm:unbounded-zero-hypercentre}
+For every natural number $m \in \NN$, the $m$-fold direct power $G_{144}^m$ is a finite solvable group of order $144^m$ satisfying
+\[
+  Z(G_{144}^m) = \{1\}, \qquad Z_\infty(G_{144}^m) = \{1\}, \qquad \Nil(G_{144}^m) = \{1\},
+\]
+and yet
+\[
+  |\DV(\NCC(G_{144}^m))| = 2^m.
+\]
+\end{theorem}
+
+\begin{proof}
+The group $G_{144} = \FF_3^2 \rtimes SD_{16}$ is an extension of the abelian group $\FF_3^2$ by the $2$-group $SD_{16}$ (which is nilpotent, hence solvable), so $G_{144}$ is solvable, and every finite direct power $G_{144}^m$ is solvable of order $144^m$. By Theorem~\ref{thm:g144-main} and Proposition~\ref{prop:quotient-product-dv}(b)--(c), $Z(G_{144}^m) = Z_\infty(G_{144}^m) = \Nil(G_{144}^m) = \{1\}$ and $|\DV(\NCC(G_{144}^m))| = |\DV(\NCC(G_{144}))|^m = 2^m$.
+\end{proof}
+
+\section{Equalities, Separations, and Solvable Collapse in the Full Hierarchy}\label{sec:hierarchy}
 
 In~\cite[Section~6]{CJNS2024}, Cameron et al.\ recalled the element-graph equality criteria from~\cite{Cameron2022}:
 \begin{itemize}[leftmargin=1.5em]
   \item the cyclic graph equals the commuting graph of $G$ if and only if $G$ contains no subgroup isomorphic to $\ZZ_p \times \ZZ_p$ ($p$ prime);
   \item the commuting graph equals the nilpotent graph of $G$ if and only if all Sylow subgroups of $G$ are abelian;
 \end{itemize}
-and asked for conditions under which the analogous equalities hold in the conjugacy class graph hierarchy~\eqref{eq:cc-hierarchy}. We begin with the exact group-theoretic characterizations.
+and asked for conditions under which equalities hold across the conjugacy class graph hierarchy~\eqref{eq:cc-hierarchy}. We first give the exact group-theoretic characterizations for all three steps.
 
 \begin{proposition}\label{prop:hierarchy-criteria}
 Let $G$ be a group.
@@ -506,15 +599,20 @@ Let $G$ be a group.
     &\bigl(\exists x \in G,\; \langle g, x h x^{-1} \rangle \text{ is nilpotent}\bigr) \\
     &\qquad \implies \bigl(\exists y \in G,\; g (y h y^{-1}) = (y h y^{-1}) g\bigr).
   \end{align*}
+  \item $\NCC(G) = \SCC(G)$ if and only if for all $g, h \in G$,
+  \begin{align*}
+    &\bigl(\exists x \in G,\; \langle g, x h x^{-1} \rangle \text{ is solvable}\bigr) \\
+    &\qquad \implies \bigl(\exists y \in G,\; \langle g, y h y^{-1} \rangle \text{ is nilpotent}\bigr).
+  \end{align*}
   \item When $G$ is finite, every nilpotent two-generator subgroup $\langle x, y \rangle \le G$ is abelian if and only if all Sylow subgroups of $G$ are abelian; in particular, if all Sylow subgroups of $G$ are abelian, then $\CCC(G) = \NCC(G)$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Parts~(a) and~(b) follow directly from Proposition~\ref{prop:hierarchy-inclusions} and Lemma~\ref{lem:conj-invariance}(a) (handling the diagonal case $g^G = h^G$ as in Lemma~\ref{lem:conj-invariance}(b)). For~(c), if every nilpotent two-generator subgroup of $G$ is abelian, then for any prime $p$, any Sylow $p$-subgroup $S \in \mathrm{Syl}_p(G)$ is nilpotent, so every pair $a, b \in S$ generates a nilpotent subgroup $\langle a, b \rangle \le S$ and hence commutes; the converse and $\CCC(G) = \NCC(G)$ were proved in Corollary~\ref{cor:abelian-sylow-collapse}.
+Parts~(a), (b), and~(c) follow directly from Proposition~\ref{prop:hierarchy-inclusions} and Lemma~\ref{lem:conj-invariance}(a) (handling the diagonal case $g^G = h^G$ as in Lemma~\ref{lem:conj-invariance}(b)). For~(d), if every nilpotent two-generator subgroup of $G$ is abelian, then for any prime $p$, any Sylow $p$-subgroup $S \in \mathrm{Syl}_p(G)$ is nilpotent, so every pair $a, b \in S$ generates a nilpotent subgroup $\langle a, b \rangle \le S$ and hence commutes; the converse and $\CCC(G) = \NCC(G)$ were proved in Corollary~\ref{cor:abelian-sylow-collapse}.
 \end{proof}
 
-Notice the crucial quantifier shift in Proposition~\ref{prop:hierarchy-criteria}(a)--(b): the witness $y \in G$ need not equal $x \in G$, and non-cyclic commuting pairs $(x, y)$ (or non-commuting nilpotent pairs) whose members lie in the \emph{same} conjugacy class $C_1 = C_2$ never create a distinguishing edge because simple graphs have no loops. We prove that both mechanisms occur and establish their exact minimum group orders: $12$ and $24$.
+Notice the crucial quantifier shift in Proposition~\ref{prop:hierarchy-criteria}(a)--(c): the witness $y \in G$ need not equal $x \in G$, and non-cyclic commuting pairs $(x, y)$ (or non-commuting nilpotent pairs) whose members lie in the \emph{same} conjugacy class $C_1 = C_2$ never create a distinguishing edge because simple graphs have no loops. For the first two equalities, we prove that both mechanisms occur and establish their exact minimum group orders: $12$ and $24$.
 
 \begin{theorem}[Minimum-Order Separation for $\CyCC(G) = \CCC(G)$]\label{thm:sep-12-a4}
 \leavevmode
@@ -528,7 +626,7 @@ Notice the crucial quantifier shift in Proposition~\ref{prop:hierarchy-criteria}
 \end{theorem}
 
 \begin{proof}
-(a) In $A_4$, the identity and the three double transpositions $v_1 = (1\;2)(3\;4)$, $v_2 = (1\;3)(2\;4)$, $v_3 = (1\;4)(2\;3)$ form a subgroup $V_4 \cong \ZZ_2 \times \ZZ_2$. To see that $\CyCC(A_4) = \CCC(A_4)$, let $C_1 \neq C_2$ be adjacent in $\CCC(A_4)$, and pick commuting elements $x \in C_1$ and $y \in C_2$. If $x = 1$ or $y = 1$, then $\langle x, y \rangle$ is cyclic. Suppose $x \neq 1$ and $y \neq 1$. In $A_4$, the centralizer of any involution $v_i$ is $V_4$, and all three involutions $v_1, v_2, v_3$ are conjugate in $A_4$ (permuted transitively by $(1\;2\;3)$); thus if $x \in V_4 \setminus \{1\}$, then $y \in C_{A_4}(x) \setminus \{1\} = V_4 \setminus \{1\}$ is conjugate to $x$, contradicting $C_1 \neq C_2$. Otherwise $x$ is a $3$-cycle, in which case $C_{A_4}(x) = \langle x \rangle$ of order $3$, so $y \in \langle x \rangle$ and $\langle x, y \rangle = \langle x \rangle$ is cyclic. Thus $\CyCC(A_4) = \CCC(A_4)$. Since the Sylow subgroups of $A_4$ have orders $4 = 2^2$ and $3$ and are therefore abelian, Proposition~\ref{prop:hierarchy-criteria}(c) gives $\CCC(A_4) = \NCC(A_4)$.
+(a) In $A_4$, the identity and the three double transpositions $v_1 = (1\;2)(3\;4)$, $v_2 = (1\;3)(2\;4)$, $v_3 = (1\;4)(2\;3)$ form a subgroup $V_4 \cong \ZZ_2 \times \ZZ_2$. To see that $\CyCC(A_4) = \CCC(A_4)$, let $C_1 \neq C_2$ be adjacent in $\CCC(A_4)$, and pick commuting elements $x \in C_1$ and $y \in C_2$. If $x = 1$ or $y = 1$, then $\langle x, y \rangle$ is cyclic. Suppose $x \neq 1$ and $y \neq 1$. In $A_4$, the centralizer of any involution $v_i$ is $V_4$, and all three involutions $v_1, v_2, v_3$ are conjugate in $A_4$ (permuted transitively by $(1\;2\;3)$); thus if $x \in V_4 \setminus \{1\}$, then $y \in C_{A_4}(x) \setminus \{1\} = V_4 \setminus \{1\}$ is conjugate to $x$, contradicting $C_1 \neq C_2$. Otherwise $x$ is a $3$-cycle, in which case $C_{A_4}(x) = \langle x \rangle$ of order $3$, so $y \in \langle x \rangle$ and $\langle x, y \rangle = \langle x \rangle$ is cyclic. Thus $\CyCC(A_4) = \CCC(A_4)$. Since the Sylow subgroups of $A_4$ have orders $4 = 2^2$ and $3$ and are therefore abelian, Proposition~\ref{prop:hierarchy-criteria}(d) gives $\CCC(A_4) = \NCC(A_4)$.
 
 (b) Let $G$ be a finite group containing $H \cong \ZZ_p \times \ZZ_p$ ($p$ prime) with $\CyCC(G) = \CCC(G)$, and suppose for contradiction that $|G| < 12$.
 
@@ -566,35 +664,89 @@ Furthermore, since $-I$ is the unique involution of $\SL_2(\FF_3)$ and the Sylow
 (b) Let $G$ be a finite group with a non-abelian Sylow $p$-subgroup $P \in \mathrm{Syl}_p(G)$ satisfying $\CCC(G) = \NCC(G)$, and suppose for contradiction that $|G| < 24$. Since $P$ is a non-abelian $p$-group, $|P| = p^k$ with $k \ge 3$, so $p^3 \mid |P| \mid |G|$. If $p \ge 3$, then $p^3 \ge 27 > 24$, impossible. Hence $p = 2$, so $8 \mid |G|$ with $0 < |G| < 24$. The only multiples of $8$ strictly below $24$ are $8 = 2^3$ and $16 = 2^4$. In either case, $G$ is a finite $2$-group and is therefore nilpotent! Consequently, $\NCC(G)$ is the complete graph on $\Cl(G)$. Since $\CCC(G) = \NCC(G)$, $\CCC(G)$ is also complete, so Proposition~\ref{prop:dv-ccc} implies that $G$ is abelian, contradicting that its subgroup $P$ is non-abelian. Thus $|G| \ge 24$.
 \end{proof}
 
+Finally, we turn to the fourth level $\SCC(G)$ of the hierarchy~\eqref{eq:cc-hierarchy} and the equality $\NCC(G) = \SCC(G)$. Whenever $G$ is solvable, $\SCC(G)$ is complete (every subgroup of $G$ is solvable), so $\NCC(G) = \SCC(G)$ is equivalent to completeness of $\NCC(G)$. Using our Theorem~\ref{thm:sylow-in-centralizer} Sylow-in-Centralizer Criterion, we give a self-contained, CFSG-free proof that among finite solvable groups, $\NCC(G) = \SCC(G)$ collapses strictly to nilpotency of $G$.
+
+\begin{theorem}[CFSG-Free Solvable Collapse of $\NCC(G) = \SCC(G)$]\label{thm:solvable-ncc-scc-collapse}
+Let $G$ be a finite solvable group. Then $\SCC(G)$ is complete, and the following are equivalent:
+\begin{enumerate}[label=\rm(\roman*)]
+  \item $\NCC(G)$ is a complete graph;
+  \item $\NCC(G) = \SCC(G)$;
+  \item $G$ is nilpotent.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $G$ is solvable, every two-generator subgroup $\langle x, y \rangle \le G$ is solvable, so $\SCC(G)$ is complete; this immediately gives $\text{(i)} \iff \text{(ii)}$, and $\text{(iii)} \implies \text{(i)}$ holds for every nilpotent group $G$ because every subgroup of a nilpotent group is nilpotent.
+
+We prove $\text{(i)} \implies \text{(iii)}$ by strong induction on $|G|$. If $|G| = 1$, $G$ is nilpotent. Assume $|G| > 1$ and $\NCC(G)$ is complete, so every conjugacy class of $G$ lies in $\DV(\NCC(G))$. If $Z(G) \neq \{1\}$, then $|G / Z(G)| < |G|$, $G / Z(G)$ is solvable, and Proposition~\ref{prop:quotient-product-dv}(a) implies that $\NCC(G / Z(G))$ is complete; by the induction hypothesis, $G / Z(G)$ is nilpotent, whence $G$ is nilpotent.
+
+Suppose for contradiction that $Z(G) = \{1\}$. Because $G$ is finite, nontrivial, and solvable, the last nontrivial term $D$ of the derived series of $G$ is a nontrivial normal abelian subgroup $D \trianglelefteq G$. Pick a prime $q$ dividing $|D|$, and let
+\[
+  A := \{d \in D : d^{q^r} = 1 \text{ for some } r \in \NN\}.
+\]
+Because $D$ is abelian and normal in $G$, $A$ is a normal abelian $q$-subgroup of $G$, and $A \neq \{1\}$ by Sylow's first theorem on $D$. Consequently, $|G / A| < |G|$, so the induction hypothesis implies that the quotient $Q := G / A$ is nilpotent.
+
+Observe that some prime $p \neq q$ must divide $|Q|$: otherwise every prime divisor of $|Q|$ would equal $q$, making $|G| = |Q| \cdot |A|$ a power of $q$, so $G$ would be a finite $q$-group and hence nilpotent with $Z(G) \neq \{1\}$, contradicting $Z(G) = \{1\}$. In the finite nilpotent group $Q$, every prime divisor $p$ of $|Q|$ divides $|Z(Q)|$ (as any nontrivial Sylow $p$-subgroup $P_Q \trianglelefteq Q$ intersects $Z(Q)$ nontrivially). Hence Sylow's theorem on $Z(Q)$ provides a central element $\bar{z} \in Z(Q)$ with $\bar{z} \neq 1$ and $\bar{z}^{p^m} = 1$. Choose $u \in G$ mapping to $\bar{z}$ under $\pi : G \to G / A$, and write $u = x u_2$ via Lemma~\ref{lem:primary-split}(a), where $x = u_p$ satisfies $x^{p^s} = 1$ and $\gcd(p, |u_2|) = 1$. Since $\pi(u_2) = \bar{z}^{k_2}$ has order dividing both $p^m$ and $|u_2|$, we have $\pi(u_2) = 1$ and therefore $\pi(x) = \bar{z} \in Z(G / A) \setminus \{1\}$. In particular, $x \neq 1$, and $g x g^{-1} x^{-1} \in A$ for every $g \in G$.
+
+We claim that $x$ centralizes $A$. Let $a \in A$, so $a^{q^r} = 1$ for some $r \ge 0$. Because $p \neq q$ and $x^{p^s} = 1$, we have $\gcd(q, |x|) = 1$. Since $a^G \in \DV(\NCC(G))$, applying Theorem~\ref{thm:sylow-in-centralizer} to the $q$-element $a$ and the $q'$-element $x$ yields $g \in G$ such that $a$ commutes with $g x g^{-1}$. Write $g x g^{-1} = b x$ with $b := g x g^{-1} x^{-1} \in A$. Because $A$ is abelian, $a b = b a$, so
+\[
+  b (a x) = (b a) x = (a b) x = a (b x) = (b x) a = b (x a),
+\]
+and cancelling $b$ yields $a x = x a$ for all $a \in A$.
+
+Finally, for any $g \in G$, write $g x g^{-1} = b_g x$ with $b_g \in A$. Since $b_g$ and $x$ commute, raising both sides to $p^s$ gives
+\[
+  1 = g x^{p^s} g^{-1} = (g x g^{-1})^{p^s} = (b_g x)^{p^s} = b_g^{p^s} x^{p^s} = b_g^{p^s}.
+\]
+Thus $|b_g|$ divides both $p^s$ and a power of $q$ (as $b_g \in A$), forcing $b_g = 1$ and $g x g^{-1} = x$. Hence $x \in Z(G) = \{1\}$, contradicting $x \neq 1$.
+\end{proof}
+
+\begin{remark}\label{rem:dghp}
+For arbitrary (not a priori solvable) finite groups, Dolfi, Guralnick, Herzog, and Praeger~\cite{DGHP2012} proved---using the Classification of Finite Simple Groups---that if $\SCC(G)$ is complete, then $G$ is solvable (see also~\cite[Theorem~2.1]{BCNS2023}). Combined with our CFSG-free Theorem~\ref{thm:solvable-ncc-scc-collapse}, this implies under CFSG that $\NCC(G)$ is complete iff $G$ is nilpotent for all finite groups. For non-solvable groups, however, $\SCC(G)$ is not complete, and one can directly test whether $\NCC(G) = \SCC(G)$ fails: Proposition~\ref{prop:a5-fourth-level} confirms strict separation already on the smallest non-solvable group $A_5$.
+\end{remark}
+
+\begin{proposition}[Non-Solvable Fourth-Level Separation on $A_5$]\label{prop:a5-fourth-level}
+The alternating group $A_5$ of order $60$ is non-solvable and satisfies
+\[
+  \CyCC(A_5) = \CCC(A_5) = \NCC(A_5) \neq \SCC(A_5).
+\]
+\end{proposition}
+
+\begin{proof}
+Because $S_5 / A_5 \cong \ZZ_2$ is abelian and $S_5$ is non-solvable, $A_5$ is non-solvable. Since $|A_5| = 60 = 2^2 \cdot 3 \cdot 5$, every Sylow subgroup of $A_5$ has order $4$, $3$, or $5$ and is therefore abelian, so $\CCC(A_5) = \NCC(A_5)$ by Proposition~\ref{prop:hierarchy-criteria}(d). Moreover, every element of $A_5$ has order $1$, $2$, $3$, or $5$: no element of order $3$ or $5$ can commute with an element of distinct prime order $q \in \{2, 3, 5\}$ (else their product would have order $6$, $10$, or $15$), two commuting elements of prime order $p \in \{3, 5\}$ generate the same cyclic subgroup because $p^2 \nmid 60$, and all $15$ involutions of $A_5$ form a single conjugacy class. Thus any two commuting elements from \emph{distinct} classes generate a cyclic subgroup, proving $\CyCC(A_5) = \CCC(A_5) = \NCC(A_5)$.
+
+On the other hand, let $u = (1\;2)(3\;4)$ and $v = (1\;2\;3)$ in $A_5$. Both fix the point $5$, so $\langle u, v \rangle$ lies in the point stabilizer $\mathrm{Stab}_{A_5}(5) \cong A_4$, which is solvable of derived length $2$ ($[A_4, A_4] = V_4$ and $[V_4, V_4] = \{1\}$). Because $u^2 = 1 \neq v^2$, we have $u^{A_5} \neq v^{A_5}$, so $u^{A_5}$ and $v^{A_5}$ are adjacent in $\SCC(A_5)$. Yet no conjugate of $v$ (order $3$) commutes with $u$ (order $2$) in $A_5$, so $u^{A_5}$ and $v^{A_5}$ are not adjacent in $\CCC(A_5) = \NCC(A_5)$. Hence $\NCC(A_5) \neq \SCC(A_5)$.
+\end{proof}
+
 \section{Computational Verification and Lean~4 Formalization Audit}\label{sec:verification}
 
 \subsection{Computational Benchmark Suite}
-The standalone Rust suite \texttt{scripts/verify\_conjugacy\_dominance.rs} ($999$ lines, zero external dependencies, compiled with \texttt{rustc --edition 2021 -O -D warnings}) constructs $23$ benchmark groups via explicit permutation and affine linear actions, independently checking upper central series, Baer radicals, Theorem~\ref{thm:sylow-in-centralizer}, Proposition~\ref{prop:power-closure}, Theorem~\ref{thm:abelian-sylow-obstruction}, and graph edge counts. Table~\ref{tab:benchmarks} summarizes representative benchmark invariants, and Table~\ref{tab:g144-classes} gives the complete $9$-class structure of $G_{144} = \FF_3^2 \rtimes SD_{16}$.
+The standalone Rust suite \texttt{scripts/\allowbreak verify\ub conjugacy\ub dominance.rs} ($1{,}363$ lines, zero external dependencies, compiled cleanly via \texttt{rustc --edition 2021 -O -D warnings}) constructs $23$ benchmark groups via explicit permutation and affine linear actions across the full four-graph hierarchy~\eqref{eq:cc-hierarchy}, checking cyclicizers, upper central series, Baer radicals, Theorem~\ref{thm:cycc-dominance-completeness}, Theorem~\ref{thm:sylow-in-centralizer}, Proposition~\ref{prop:power-closure}, Theorem~\ref{thm:abelian-sylow-obstruction}, Theorem~\ref{thm:solvable-ncc-scc-collapse}, and direct-product factorization on $G_{144} \times G_{144}$ ($|G| = 20{,}736$, $81$ conjugacy classes, $|Z_\infty| = 1$, $|\DV(\NCC(G_{144}^2))| = 4$, and $|E(\NCC(G_{144}^2))| = 1{,}820$). Table~\ref{tab:benchmarks} summarizes representative benchmark invariants across all four graphs, and Table~\ref{tab:g144-classes} gives the complete $9$-class decomposition of $G_{144} = \FF_3^2 \rtimes SD_{16}$.
 
 \begin{table}[htbp]
 \centering
-\caption{Conjugacy class graph invariants across representative benchmark groups ($k = |\Cl(G)|$; $\DV$ and $|E|$ triples list values for $(\CyCC, \CCC, \NCC)$; ``AbSyl'' indicates whether all Sylow subgroups are abelian).}\label{tab:benchmarks}
+\caption{Invariants across the four-graph hierarchy $(\CyCC, \CCC, \NCC, \SCC)$ for representative benchmark groups ($k = |\Cl(G)|$; ``AbSyl'' indicates whether all Sylow subgroups are abelian).}\label{tab:benchmarks}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrrcccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrcccc}
 \toprule
-$G$ & $|G|$ & $k$ & $|Z|$ & $|Z_\infty|$ & $|\DV|$ triple & $|E|$ triple & $\ZZ_p^2$? & AbSyl? \\
+$G$ & $|G|$ & $k$ & $|\Cyc|$ & $|Z|$ & $|Z_\infty|$ & $|\DV|$ 4-tuple & $|E|$ 4-tuple & $\ZZ_p^2$? & AbSyl? \\
 \midrule
-$V_4 = \ZZ_2 \times \ZZ_2$ & $4$ & $4$ & $4$ & $4$ & $(1, 4, 4)$ & $(3, 6, 6)$ & yes & yes \\
-$D_8$ & $8$ & $5$ & $2$ & $8$ & $(1, 2, 5)$ & $(5, 7, 10)$ & yes & no \\
-$Q_8$ & $8$ & $5$ & $2$ & $8$ & $(2, 2, 5)$ & $(7, 7, 10)$ & no & no \\
-$A_4$ & $12$ & $4$ & $1$ & $1$ & $(1, 1, 1)$ & $(4, 4, 4)$ & yes & yes \\
-$D_{12}$ & $12$ & $6$ & $2$ & $2$ & $(1, 2, 2)$ & $(8, 11, 11)$ & yes & yes \\
-$\SL_2(\FF_3)$ & $24$ & $7$ & $2$ & $2$ & $(2, 2, 2)$ & $(17, 17, 17)$ & no & no \\
-$S_4$ & $24$ & $5$ & $1$ & $1$ & $(1, 1, 1)$ & $(5, 6, 7)$ & yes & no \\
-$D_{24}$ & $24$ & $9$ & $2$ & $4$ & $(1, 2, 3)$ & $(23, 25, 28)$ & yes & no \\
-$\GL_2(\FF_3)$ & $48$ & $8$ & $2$ & $2$ & $(1, 2, 2)$ & $(16, 17, 20)$ & yes & no \\
-$A_5$ & $60$ & $5$ & $1$ & $1$ & $(1, 1, 1)$ & $(5, 5, 5)$ & yes & yes \\
-$\FF_3^2 \rtimes Q_8$ & $72$ & $6$ & $1$ & $1$ & $(1, 1, 1)$ & $(8, 8, 11)$ & yes & no \\
-$\FF_3^2 \rtimes D_8$ & $72$ & $9$ & $1$ & $1$ & $(1, 1, 1)$ & $(15, 18, 21)$ & yes & no \\
-$\FF_3^2 \rtimes \ZZ_8$ & $72$ & $9$ & $1$ & $1$ & $(1, 1, 1)$ & $(29, 29, 29)$ & yes & yes \\
-$\FF_3^2 \rtimes SD_{16}$ & $144$ & $9$ & $1$ & $1$ & $(1, 1, 2)$ & $(18, 19, 26)$ & yes & no \\
-$\PSL_2(\FF_7)$ & $168$ & $6$ & $1$ & $1$ & $(1, 1, 1)$ & $(7, 7, 7)$ & yes & no \\
+$V_4 = \ZZ_2 \times \ZZ_2$ & $4$ & $4$ & $1$ & $4$ & $4$ & $(1, 4, 4, 4)$ & $(3, 6, 6, 6)$ & yes & yes \\
+$D_8$ & $8$ & $5$ & $1$ & $2$ & $8$ & $(1, 2, 5, 5)$ & $(5, 7, 10, 10)$ & yes & no \\
+$Q_8$ & $8$ & $5$ & $2$ & $2$ & $8$ & $(2, 2, 5, 5)$ & $(7, 7, 10, 10)$ & no & no \\
+$A_4$ & $12$ & $4$ & $1$ & $1$ & $1$ & $(1, 1, 1, 4)$ & $(4, 4, 4, 6)$ & yes & yes \\
+$D_{12}$ & $12$ & $6$ & $1$ & $2$ & $2$ & $(1, 2, 2, 6)$ & $(8, 11, 11, 15)$ & yes & yes \\
+$\SL_2(\FF_3)$ & $24$ & $7$ & $2$ & $2$ & $2$ & $(2, 2, 2, 7)$ & $(17, 17, 17, 21)$ & no & no \\
+$S_4$ & $24$ & $5$ & $1$ & $1$ & $1$ & $(1, 1, 1, 5)$ & $(5, 6, 7, 10)$ & yes & no \\
+$D_{24}$ & $24$ & $9$ & $1$ & $2$ & $4$ & $(1, 2, 3, 9)$ & $(23, 25, 28, 36)$ & yes & no \\
+$\GL_2(\FF_3)$ & $48$ & $8$ & $1$ & $2$ & $2$ & $(1, 2, 2, 8)$ & $(16, 17, 20, 28)$ & yes & no \\
+$A_5$ & $60$ & $5$ & $1$ & $1$ & $1$ & $(1, 1, 1, 2)$ & $(5, 5, 5, 8)$ & yes & yes \\
+$\FF_3^2 \rtimes Q_8$ & $72$ & $6$ & $1$ & $1$ & $1$ & $(1, 1, 1, 6)$ & $(8, 8, 11, 15)$ & yes & no \\
+$\FF_3^2 \rtimes D_8$ & $72$ & $9$ & $1$ & $1$ & $1$ & $(1, 1, 1, 9)$ & $(15, 18, 21, 36)$ & yes & no \\
+$\FF_3^2 \rtimes \ZZ_8$ & $72$ & $9$ & $1$ & $1$ & $1$ & $(1, 1, 1, 9)$ & $(29, 29, 29, 36)$ & yes & yes \\
+$\FF_3^2 \rtimes SD_{16}$ & $144$ & $9$ & $1$ & $1$ & $1$ & $(1, 1, 2, 9)$ & $(18, 19, 26, 36)$ & yes & no \\
+$\PSL_2(\FF_7)$ & $168$ & $6$ & $1$ & $1$ & $1$ & $(1, 1, 1, 2)$ & $(7, 7, 7, 11)$ & yes & no \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -622,30 +774,35 @@ $9$ & $((1, 0),\, s)$ & $24$ & $6$ & $3$ & $3$ & No (square lies in Class~8) \\
 \end{table}
 
 \subsection{Lean~4 Formalization and Foundational Axiom Audit}
-The Lean~4 formalization resides in the library \texttt{Nilpotent\allowbreak Conjugacy\allowbreak Dominance} under \texttt{lean/} ($6$ files, $4{,}207$ lines of Lean~4 code against \texttt{leanprover/\allowbreak lean4:\allowbreak v4.37.1} and \texttt{Mathlib4} \texttt{v4.37.1}):
+The Lean~4 formalization resides in the library \texttt{Nilpotent\allowbreak Conjugacy\allowbreak Dominance} under \texttt{lean/} ($9$ files, $6{,}840$ lines of Lean~4 code against \texttt{leanprover/\allowbreak lean4:\allowbreak v4.37.1} and \texttt{Mathlib4} \texttt{v4.37.1}):
 \begin{itemize}[leftmargin=1.5em]
-  \item \texttt{Nilpotent\allowbreak Conjugacy\allowbreak Dominance.lean} ($7$ lines): root module importer.
+  \item \texttt{Nilpotent\allowbreak Conjugacy\allowbreak Dominance.lean} ($10$ lines): root module importer.
   \item \texttt{Basic.lean} ($689$ lines): graph definitions on \texttt{ConjClasses G}, conjugation invariance, Jordan's Lemma, Proposition~\ref{prop:dv-ccc}, and hypercentre inclusions.
+  \item \texttt{Cyclicizer.lean} ($784$ lines): constructive subgroup proof for $\Cyc(G)$, Theorem~\ref{thm:cycc-dominance-completeness} ($\DV(\CyCC(G)) = \Cl(\Cyc(G))$ and completeness iff cyclic), and Proposition~\ref{prop:order8-cycc-sep} ($Q_8$ vs.\ $D_8$).
   \item \texttt{Characterization.lean} ($869$ lines): Chinese-Remainder primary decomposition, Theorem~\ref{thm:sylow-in-centralizer}, Proposition~\ref{prop:power-closure}, Theorem~\ref{thm:abelian-sylow-obstruction}, Theorem~\ref{thm:general-primary}, and Corollary~\ref{cor:abelian-sylow-collapse}.
   \item \texttt{Counterexample144.lean} ($1{,}485$ lines): generic \texttt{AffineGroup q d P}, $SD_{16}$ and $G_{144}$, Theorem~\ref{thm:g144-main}, Lemma~\ref{lem:order-72-obstruction}, and Theorem~\ref{thm:affine-minimality}.
-  \item \texttt{Hierarchy.lean} ($756$ lines): Proposition~\ref{prop:hierarchy-criteria}, Theorem~\ref{thm:sep-12-a4} ($A_4$ and order-$12$ minimality), and Theorem~\ref{thm:sep-24-sl23} ($\SL_2(\FF_3)$ and order-$24$ minimality).
-  \item \texttt{AxiomAudit.lean} ($401$ lines): compile-time \texttt{\#guard\_msgs in \#print axioms} verification across all $51$ theorem declarations listed in Table~\ref{tab:lean-map}, confirming every declaration depends solely on a subset of $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
+  \item \texttt{Products.lean} ($597$ lines): Proposition~\ref{prop:quotient-product-dv} (surjective homomorphisms and direct-product factorization) and Theorem~\ref{thm:unbounded-zero-hypercentre} ($|\DV(\NCC(G_{144}^m))| = 2^m$ with $Z_\infty(G_{144}^m) = \{1\}$).
+  \item \texttt{Hierarchy.lean} ($756$ lines): equality criteria, Theorem~\ref{thm:sep-12-a4} ($A_4$ and order-$12$ minimality), and Theorem~\ref{thm:sep-24-sl23} ($\SL_2(\FF_3)$ and order-$24$ minimality).
+  \item \texttt{SolvableHierarchy.lean} ($1{,}008$ lines): $\SCC(G)$, CFSG-free Theorem~\ref{thm:solvable-ncc-scc-collapse} ($\NCC(G) = \SCC(G) \iff G \text{ nilpotent}$ for finite solvable $G$), and Proposition~\ref{prop:a5-fourth-level} ($A_5$ separation).
+  \item \texttt{AxiomAudit.lean} ($642$ lines): compile-time \texttt{\#guard\ub msgs in \#print axioms} verification across all $84$ declarations listed in Tables~\ref{tab:lean-map-1} and~\ref{tab:lean-map-2}, confirming every declaration depends solely on a subset of $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Complete correspondence between numbered results in this paper and audited Lean~4 declarations ($51$ declarations across $4$ core modules under \texttt{lean/NilpotentConjugacyDominance/}, all audited in \texttt{AxiomAudit.lean}).}\label{tab:lean-map}
+\caption{Correspondence between numbered results in Sections~\ref{sec:preliminaries}--\ref{sec:characterization} and audited Lean~4 declarations ($38$ declarations, audited in \texttt{AxiomAudit.lean}).}\label{tab:lean-map-1}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}@{}}
 \toprule
 Result & File (\texttt{*.lean}) & Lean~4 Declaration(s) \\
 \midrule
 Lemma~\ref{lem:commute-closure} & \texttt{Basic} & \texttt{commute\ub iff\ub isMulCommutative\ub closure} \\
-Prop.~\ref{prop:hierarchy-inclusions} & \texttt{Basic} & \texttt{cyccGraph\ub le\ub cccGraph}, \texttt{cccGraph\ub le\ub nccGraph}, \texttt{one\ub mem\ub dominantVertices\ub cyccGraph} \\
-Lemma~\ref{lem:conj-invariance} & \texttt{Basic} & \texttt{cyccGraph\ub adj\ub mk\ub iff}, \texttt{cccGraph\ub adj\ub mk\ub iff}, \texttt{nccGraph\ub adj\ub mk\ub iff}, \texttt{mem\ub dominantVertices\ub nccGraph\ub iff} \\
+Prop.~\ref{prop:hierarchy-inclusions} & \texttt{Basic}, \texttt{Solvable\allowbreak Hierarchy} & \texttt{cyccGraph\ub le\ub cccGraph}, \texttt{cccGraph\ub le\ub nccGraph}, \texttt{nccGraph\ub le\ub sccGraph}, \texttt{one\ub mem\ub dominantVertices\ub cyccGraph} \\
+Lemma~\ref{lem:conj-invariance} & \texttt{Basic}, \texttt{Solvable\allowbreak Hierarchy} & \texttt{cyccGraph\ub adj\ub mk\ub iff}, \texttt{cccGraph\ub adj\ub mk\ub iff}, \texttt{nccGraph\ub adj\ub mk\ub iff}, \texttt{sccGraph\ub adj\ub mk\ub iff}, \texttt{mem\ub dominantVertices\ub nccGraph\ub iff} \\
 Lemma~\ref{lem:jordan} & \texttt{Basic} & \texttt{jordan\ub union\ub conjugates} \\
 Prop.~\ref{prop:dv-ccc} & \texttt{Basic} & \texttt{dominantVertices\ub cccGraph\ub eq\ub center}, \texttt{cccGraph\ub complete\ub iff\ub isMulCommutative} \\
+Thm.~\ref{thm:cycc-dominance-completeness} & \texttt{Cyclicizer} & \texttt{cyclicizer\ub subset\ub center}, \texttt{mul\ub mem\ub cyclicizer}, \texttt{cyclicizerSubgroup\ub le\ub center}, \texttt{dominantVertices\ub cyccGraph\ub eq\ub cyclicizer}, \texttt{card\ub dominantVertices\ub cyccGraph\ub eq}, \texttt{cyccGraph\ub complete\ub iff\ub isCyclic} \\
+Prop.~\ref{prop:order8-cycc-sep} & \texttt{Cyclicizer} & \texttt{card\ub Q8Group}, \texttt{card\ub dominantVertices\ub cyccGraph\ub Q8Group}, \texttt{card\ub dominantVertices\ub cccGraph\ub Q8Group}, \texttt{card\ub D8Group}, \texttt{card\ub dominantVertices\ub cyccGraph\ub D8Group}, \texttt{card\ub dominantVertices\ub cccGraph\ub D8Group} \\
 Prop.~\ref{prop:hypercentre-inclusions} & \texttt{Basic} & \texttt{hypercentre\ub subset\ub baerNilRadical}, \texttt{baerNilRadical\ub image\ub subset\ub dominantVertices\ub nccGraph}, \texttt{hypercentre\ub image\ub subset\ub dominantVertices\ub nccGraph}, \texttt{hypercentre\ub eq\ub bot\ub iff\ub center\ub eq\ub bot} \\
 \midrule
 Lemma~\ref{lem:primary-split} & \texttt{Characterization} & \texttt{coprime\ub primary\ub split}, \texttt{prod\ub primaryPart\ub eq\ub self} \\
@@ -654,15 +811,31 @@ Prop.~\ref{prop:power-closure} & \texttt{Characterization} & \texttt{dominantVer
 Thm.~\ref{thm:abelian-sylow-obstruction} & \texttt{Characterization} & \texttt{abelian\ub sylow\ub prime\ub pow\ub dominant\ub mem\ub center} \\
 Thm.~\ref{thm:general-primary} & \texttt{Characterization} & \texttt{mem\ub dominantVertices\ub nccGraph\ub general\ub primary\ub iff} \\
 Cor.~\ref{cor:abelian-sylow-collapse} & \texttt{Characterization} & \texttt{dominantVertices\ub nccGraph\ub eq\ub center\ub of\ub cccGraph\ub eq\ub nccGraph}, \texttt{dominantVertices\ub nccGraph\ub eq\ub center\ub of\ub all\ub sylow\ub abelian} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between numbered results in Sections~\ref{sec:counterexample}--\ref{sec:hierarchy} and audited Lean~4 declarations ($46$ declarations, audited in \texttt{AxiomAudit.lean}; $84$ audited declarations in total).}\label{tab:lean-map-2}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}@{}}
+\toprule
+Result & File (\texttt{*.lean}) & Lean~4 Declaration(s) \\
 \midrule
 Lemma~\ref{lem:g144-construction} & \texttt{Counterexample144} & \texttt{card\ub SD16Subgroup}, \texttt{card\ub G144}, \texttt{orderOf\ub reflS} \\
 Thm.~\ref{thm:g144-main} & \texttt{Counterexample144} & \texttt{center\ub G144\ub eq\ub bot}, \texttt{hypercentre\ub G144\ub eq\ub bot}, \texttt{baerNilRadical\ub G144\ub eq\ub singleton\ub one}, \texttt{reflS\ub mem\ub dominantVertices\ub nccGraph}, \texttt{dominantVertices\ub nccGraph\ub G144\ub eq}, \texttt{hypercentre\ub classes\ub ne\ub dominantVertices\ub nccGraph\ub G144}, \texttt{baerNilRadical\ub classes\ub ne\ub dominantVertices\ub nccGraph\ub G144}, \texttt{card\ub dominantVertices\ub nccGraph\ub G144} \\
 Lemma~\ref{lem:order-72-obstruction} & \texttt{Counterexample144} & \texttt{no\ub nontrivial\ub dominant\ub of\ub le\ub sd16\ub card\ub eight} \\
 Thm.~\ref{thm:affine-minimality} & \texttt{Counterexample144} & \texttt{affine\ub orbit\ub stabilizer\ub minimality} \\
+Prop.~\ref{prop:quotient-product-dv} & \texttt{Products} & \texttt{surjective\ub mem\ub dominantVertices\ub cyccGraph}, \texttt{surjective\ub mem\ub dominantVertices\ub cccGraph}, \texttt{surjective\ub mem\ub dominantVertices\ub nccGraph}, \texttt{mem\ub dominantVertices\ub nccGraph\ub prod\ub iff}, \texttt{card\ub dominantVertices\ub nccGraph\ub prod}, \texttt{center\ub prod\ub eq\ub bot}, \texttt{hypercentre\ub prod\ub eq\ub bot}, \texttt{baerNilRadical\ub prod\ub eq}, \texttt{mem\ub dominantVertices\ub nccGraph\ub pi\ub iff} \\
+Thm.~\ref{thm:unbounded-zero-hypercentre} & \texttt{Products} & \texttt{iterated\ub G144\ub unbounded\ub dominance} \\
 \midrule
-Prop.~\ref{prop:hierarchy-criteria} & \texttt{Hierarchy}, \texttt{Characterization} & \texttt{cyccGraph\ub eq\ub cccGraph\ub iff}, \texttt{cccGraph\ub eq\ub nccGraph\ub iff}, \texttt{forall\ub isNilpotent\ub closure\ub iff\ub commute\ub iff\ub all\ub sylow\ub abelian}, \texttt{cccGraph\ub eq\ub nccGraph\ub of\ub all\ub sylow\ub abelian} \\
+Prop.~\ref{prop:hierarchy-criteria} & \texttt{Hierarchy}, \texttt{Solvable\allowbreak Hierarchy}, \texttt{Characterization} & \texttt{cyccGraph\ub eq\ub cccGraph\ub iff}, \texttt{cccGraph\ub eq\ub nccGraph\ub iff}, \texttt{nccGraph\ub eq\ub sccGraph\ub iff}, \texttt{forall\ub isNilpotent\ub closure\ub iff\ub commute\ub iff\ub all\ub sylow\ub abelian}, \texttt{cccGraph\ub eq\ub nccGraph\ub of\ub all\ub sylow\ub abelian} \\
 Thm.~\ref{thm:sep-12-a4} & \texttt{Hierarchy} & \texttt{card\ub A4}, \texttt{hasElementaryAbelianSq\ub A4}, \texttt{cyccGraph\ub A4\ub eq\ub cccGraph\ub A4}, \texttt{cyccGraph\ub A4\ub eq\ub nccGraph\ub A4}, \texttt{min\ub order\ub cyccGraph\ub eq\ub cccGraph\ub with\ub elem\ub abelian\ub sq} \\
 Thm.~\ref{thm:sep-24-sl23} & \texttt{Hierarchy} & \texttt{card\ub SL2F3}, \texttt{exists\ub nonabelian\ub sylow\ub SL2F3}, \texttt{cccGraph\ub SL2F3\ub eq\ub nccGraph\ub SL2F3}, \texttt{cyccGraph\ub SL2F3\ub eq\ub nccGraph\ub SL2F3}, \texttt{min\ub order\ub cccGraph\ub eq\ub nccGraph\ub with\ub nonabelian\ub sylow} \\
+Thm.~\ref{thm:solvable-ncc-scc-collapse} & \texttt{Solvable\allowbreak Hierarchy} & \texttt{sccGraph\ub complete\ub of\ub isSolvable}, \texttt{nccGraph\ub complete\ub of\ub isNilpotent}, \texttt{solvable\ub nccGraph\ub complete\ub iff\ub isNilpotent}, \texttt{solvable\ub nccGraph\ub eq\ub sccGraph\ub iff\ub isNilpotent} \\
+Prop.~\ref{prop:a5-fourth-level} & \texttt{Solvable\allowbreak Hierarchy} & \texttt{card\ub A5}, \texttt{not\ub isSolvable\ub A5}, \texttt{cyccGraph\ub A5\ub eq\ub nccGraph\ub A5}, \texttt{nccGraph\ub A5\ub ne\ub sccGraph\ub A5} \\
 \bottomrule
 \end{tabular}
 \end{table}

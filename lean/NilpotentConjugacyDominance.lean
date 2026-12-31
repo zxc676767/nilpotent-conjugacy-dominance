@@ -4,4 +4,7 @@ public import NilpotentConjugacyDominance.Basic
 public import NilpotentConjugacyDominance.Characterization
 public import NilpotentConjugacyDominance.Counterexample144
 public import NilpotentConjugacyDominance.Hierarchy
+public import NilpotentConjugacyDominance.Cyclicizer
+public import NilpotentConjugacyDominance.Products
+public import NilpotentConjugacyDominance.SolvableHierarchy
 public import NilpotentConjugacyDominance.AxiomAudit

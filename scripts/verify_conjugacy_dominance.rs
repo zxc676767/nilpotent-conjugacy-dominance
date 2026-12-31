@@ -16,20 +16,27 @@ struct FiniteGroup {
     ord: Vec<usize>,
 }
 
-/// Summary metrics for a finite group's conjugacy class graphs and radical subgroups.
+/// Summary metrics for a finite group's four conjugacy class graphs and radical subgroups.
 struct GroupSummary {
     name: String,
     order: usize,
     num_classes: usize,
+    cyclicizer_size: usize,
     center_size: usize,
     hypercentre_size: usize,
     baer_nil_size: usize,
     dv_cycc: usize,
     dv_ccc: usize,
     dv_ncc: usize,
+    dv_scc: usize,
     edges_cycc: usize,
     edges_ccc: usize,
     edges_ncc: usize,
+    edges_scc: usize,
+    is_cyclic: bool,
+    is_abelian: bool,
+    is_nilpotent: bool,
+    is_solvable: bool,
     has_zp_sq: bool,
     all_sylow_abelian: bool,
 }
@@ -41,6 +48,14 @@ fn gcd(mut a: usize, mut b: usize) -> usize {
         b = t;
     }
     a
+}
+
+fn lcm(a: usize, b: usize) -> usize {
+    if a == 0 || b == 0 {
+        0
+    } else {
+        (a / gcd(a, b)) * b
+    }
 }
 
 fn is_prime(n: usize) -> bool {
@@ -179,6 +194,12 @@ impl FiniteGroup {
     }
 
     #[inline]
+    fn commutator(&self, x: usize, y: usize) -> usize {
+        // x * y * x^{-1} * y^{-1}
+        self.mul[self.mul[x][y]][self.mul[self.inv[x]][self.inv[y]]]
+    }
+
+    #[inline]
     fn commutes(&self, x: usize, y: usize) -> bool {
         self.mul[x][y] == self.mul[y][x]
     }
@@ -215,6 +236,35 @@ impl FiniteGroup {
             classes.push(cls);
         }
         classes
+    }
+
+    fn closure_slice(&self, gens: &[usize]) -> Vec<usize> {
+        let mut vis = vec![false; self.n];
+        let mut q = vec![0usize];
+        vis[0] = true;
+        let mut step_gens = Vec::with_capacity(2 * gens.len());
+        for &g in gens {
+            if !vis[g] {
+                vis[g] = true;
+                q.push(g);
+            }
+            step_gens.push(g);
+            step_gens.push(self.inv[g]);
+        }
+        let mut head = 0;
+        while head < q.len() {
+            let u = q[head];
+            head += 1;
+            for &w in &step_gens {
+                let p = self.mul[u][w];
+                if !vis[p] {
+                    vis[p] = true;
+                    q.push(p);
+                }
+            }
+        }
+        q.sort_unstable();
+        q
     }
 
     fn closure2(&self, a: usize, b: usize) -> Vec<usize> {
@@ -278,10 +328,7 @@ impl FiniteGroup {
                 if z[x] {
                     continue;
                 }
-                let ok = sub.iter().all(|&g| {
-                    let comm = self.mul[self.mul[x][g]][self.mul[self.inv[x]][self.inv[g]]];
-                    z[comm]
-                });
+                let ok = sub.iter().all(|&g| z[self.commutator(x, g)]);
                 if ok {
                     z[x] = true;
                     added = true;
@@ -292,8 +339,40 @@ impl FiniteGroup {
             }
         }
         let ucs_nil = sub.iter().all(|&x| z[x]);
-        assert_eq!(ucs_nil, true, "coprime-commutation vs upper-central-series mismatch");
+        assert!(ucs_nil, "coprime-commutation vs upper-central-series mismatch");
         true
+    }
+
+    /// Tests solvability of a subgroup `sub` by computing its derived series until stabilization.
+    fn is_solvable_subgroup(&self, sub: &[usize]) -> bool {
+        let mut cur: Vec<usize> = sub.to_vec();
+        while cur.len() > 1 {
+            let mut comms = Vec::new();
+            for &x in &cur {
+                for &y in &cur {
+                    let c = self.commutator(x, y);
+                    if c != 0 {
+                        comms.push(c);
+                    }
+                }
+            }
+            if comms.is_empty() {
+                return true;
+            }
+            let nxt = self.closure_slice(&comms);
+            if nxt.len() == cur.len() {
+                return false;
+            }
+            cur = nxt;
+        }
+        true
+    }
+
+    /// The cyclicizer `Cyc(G) = {g in G : <g, h> is cyclic for all h in G}`.
+    fn cyclicizer(&self) -> Vec<usize> {
+        (0..self.n)
+            .filter(|&g| (0..self.n).all(|h| self.is_cyclic_subgroup(&self.closure2(g, h))))
+            .collect()
     }
 
     fn center(&self) -> Vec<usize> {
@@ -311,10 +390,7 @@ impl FiniteGroup {
                 if z[x] {
                     continue;
                 }
-                let ok = (0..self.n).all(|g| {
-                    let comm = self.mul[self.mul[x][g]][self.mul[self.inv[x]][self.inv[g]]];
-                    z[comm]
-                });
+                let ok = (0..self.n).all(|g| z[self.commutator(x, g)]);
                 if ok {
                     z[x] = true;
                     added = true;
@@ -333,8 +409,7 @@ impl FiniteGroup {
             .collect()
     }
 
-    /// Checks whether `G` contains a subgroup isomorphic to `Z_p x Z_p` for some prime `p`
-    /// (equivalently two commuting elements of prime order `p` with `<x, y>` of order `p^2`).
+    /// Checks whether `G` contains a subgroup isomorphic to `Z_p x Z_p` for some prime `p`.
     fn has_elementary_abelian_p_sq(&self) -> bool {
         for x in 1..self.n {
             let p = self.ord[x];
@@ -353,9 +428,7 @@ impl FiniteGroup {
         false
     }
 
-    /// Checks whether all Sylow subgroups of `G` are abelian (equivalently every pair of
-    /// elements of `p`-power order that generate a `p`-group commute; or by Cameron 2022,
-    /// `Comm(G) == Nil(G)` on elements).
+    /// Checks whether all Sylow subgroups of `G` are abelian.
     fn all_sylow_subgroups_abelian(&self) -> bool {
         for x in 0..self.n {
             for y in (x + 1)..self.n {
@@ -368,11 +441,42 @@ impl FiniteGroup {
         true
     }
 
-    /// Exhaustively audits Theorem 1A, Theorem 1B, Proposition 2.6, and graph invariants.
+    /// Exhaustively audits all main theorems and extensions across the full 4-graph hierarchy.
     fn full_audit(&self) -> GroupSummary {
+        let all_elems: Vec<usize> = (0..self.n).collect();
+        let is_cyclic = self.is_cyclic_subgroup(&all_elems);
+        let is_abelian = self.is_abelian_subgroup(&all_elems);
+        let is_nilpotent = self.is_nilpotent_subgroup(&all_elems);
+        let is_solvable = self.is_solvable_subgroup(&all_elems);
+
         let classes = self.conjugacy_classes();
         let k = classes.len();
+        let cyc_vec = self.cyclicizer();
+        let cyc_set: HashSet<usize> = cyc_vec.iter().copied().collect();
         let center_set: HashSet<usize> = self.center().into_iter().collect();
+
+        // Extension 1 check: Cyc(G) is always a central subgroup of G!
+        assert!(cyc_set.contains(&0), "1 must lie in Cyc(G) on {}", self.name);
+        for &a in &cyc_vec {
+            assert!(
+                center_set.contains(&a),
+                "Cyc(G) <= Z(G) failed on {}",
+                self.name
+            );
+            assert!(
+                cyc_set.contains(&self.inv[a]),
+                "Cyc(G) inverse closure failed on {}",
+                self.name
+            );
+            for &b in &cyc_vec {
+                assert!(
+                    cyc_set.contains(&self.mul[a][b]),
+                    "Cyc(G) multiplication closure failed on {}",
+                    self.name
+                );
+            }
+        }
+
         let hyper_vec = self.hypercentre();
         let baer_vec = self.baer_nil_radical();
         assert_eq!(
@@ -385,9 +489,11 @@ impl FiniteGroup {
         let mut adj_cy = vec![vec![false; k]; k];
         let mut adj_cc = vec![vec![false; k]; k];
         let mut adj_nc = vec![vec![false; k]; k];
+        let mut adj_sc = vec![vec![false; k]; k];
         let mut edges_cycc = 0usize;
         let mut edges_ccc = 0usize;
         let mut edges_ncc = 0usize;
+        let mut edges_scc = 0usize;
 
         for i in 0..k {
             let x = classes[i][0];
@@ -395,6 +501,7 @@ impl FiniteGroup {
                 let mut cy = false;
                 let mut cc = false;
                 let mut nc = false;
+                let mut sc = false;
                 for &y in &classes[j] {
                     let sub = self.closure2(x, y);
                     let ab_sub = self.is_abelian_subgroup(&sub);
@@ -407,13 +514,18 @@ impl FiniteGroup {
                         cy = true;
                         cc = true;
                         nc = true;
+                        sc = true;
                         break;
                     }
                     if ab_sub {
                         cc = true;
                         nc = true;
+                        sc = true;
                     } else if self.is_nilpotent_subgroup(&sub) {
                         nc = true;
+                        sc = true;
+                    } else if self.is_solvable_subgroup(&sub) {
+                        sc = true;
                     }
                 }
                 adj_cy[i][j] = cy;
@@ -422,6 +534,8 @@ impl FiniteGroup {
                 adj_cc[j][i] = cc;
                 adj_nc[i][j] = nc;
                 adj_nc[j][i] = nc;
+                adj_sc[i][j] = sc;
+                adj_sc[j][i] = sc;
                 if cy {
                     edges_cycc += 1;
                 }
@@ -431,16 +545,20 @@ impl FiniteGroup {
                 if nc {
                     edges_ncc += 1;
                 }
+                if sc {
+                    edges_scc += 1;
+                }
             }
         }
 
-        let is_dom = |adj: &Vec<Vec<bool>>, i: usize| -> bool {
+        let is_dom = |adj: &[Vec<bool>], i: usize| -> bool {
             (0..k).all(|j| i == j || adj[i][j])
         };
 
         let mut dv_cycc = 0usize;
         let mut dv_ccc = 0usize;
         let mut dv_ncc = 0usize;
+        let mut dv_scc = 0usize;
         let mut class_of = vec![0usize; self.n];
         for (idx, cls) in classes.iter().enumerate() {
             for &x in cls {
@@ -455,6 +573,7 @@ impl FiniteGroup {
             let d_cy = is_dom(&adj_cy, i);
             let d_cc = is_dom(&adj_cc, i);
             let d_nc = is_dom(&adj_nc, i);
+            let d_sc = is_dom(&adj_sc, i);
 
             if d_cy {
                 dv_cycc += 1;
@@ -465,14 +584,28 @@ impl FiniteGroup {
             if d_nc {
                 dv_ncc += 1;
             }
+            if d_sc {
+                dv_scc += 1;
+            }
 
-            // Hierarchy monotonicity: DV(CyCC) <= DV(CCC) <= DV(NCC)
+            // Hierarchy monotonicity: DV(CyCC) <= DV(CCC) <= DV(NCC) <= DV(SCC)
             if d_cy {
                 assert!(d_cc);
             }
             if d_cc {
                 assert!(d_nc);
             }
+            if d_nc {
+                assert!(d_sc);
+            }
+
+            // Extension 1: DV(CyCC(G)) == Cl(Cyc(G))
+            assert_eq!(
+                d_cy,
+                cyc_set.contains(&g),
+                "DV(CyCC(G)) == Cl(Cyc(G)) failed on {}",
+                self.name
+            );
 
             // Proposition 2.6: DV(CCC(G)) == Cl(Z(G))
             assert_eq!(
@@ -525,6 +658,44 @@ impl FiniteGroup {
             }
         }
 
+        assert_eq!(dv_cycc, cyc_vec.len());
+        assert_eq!(dv_ccc, center_set.len());
+
+        // Completeness characterizations across CyCC, CCC, NCC, and SCC:
+        let complete_edges = k * (k - 1) / 2;
+        assert_eq!(
+            edges_cycc == complete_edges,
+            is_cyclic,
+            "CyCC completeness iff cyclic failed on {}",
+            self.name
+        );
+        assert_eq!(
+            edges_ccc == complete_edges,
+            is_abelian,
+            "CCC completeness iff abelian failed on {}",
+            self.name
+        );
+        assert_eq!(
+            edges_scc == complete_edges,
+            is_solvable,
+            "SCC completeness iff solvable failed on {}",
+            self.name
+        );
+        if is_solvable {
+            assert_eq!(
+                edges_ncc == complete_edges,
+                is_nilpotent,
+                "Extension 3 solvable NCC completeness iff nilpotent failed on {}",
+                self.name
+            );
+            assert_eq!(
+                edges_ncc == edges_scc,
+                is_nilpotent,
+                "Extension 3 solvable NCC == SCC iff nilpotent failed on {}",
+                self.name
+            );
+        }
+
         // Element-level Cameron (2022) sanity checks:
         let has_zp_sq = self.has_elementary_abelian_p_sq();
         let mut elem_cy_eq_comm = true;
@@ -546,15 +717,22 @@ impl FiniteGroup {
             name: self.name.clone(),
             order: self.n,
             num_classes: k,
+            cyclicizer_size: cyc_vec.len(),
             center_size: center_set.len(),
             hypercentre_size: hyper_set.len(),
             baer_nil_size: baer_vec.len(),
             dv_cycc,
             dv_ccc,
             dv_ncc,
+            dv_scc,
             edges_cycc,
             edges_ccc,
             edges_ncc,
+            edges_scc,
+            is_cyclic,
+            is_abelian,
+            is_nilpotent,
+            is_solvable,
             has_zp_sq,
             all_sylow_abelian: sylow_abelian,
         }
@@ -623,13 +801,7 @@ fn build_dihedral(name: &str, m: usize) -> FiniteGroup {
     FiniteGroup::from_perms(name, m, &[rot, refl])
 }
 
-/// Builds generalized quaternion group `Q_{4m}` of order `4m` via regular action on `4m` points:
-/// `<a, b | a^{2m} = 1, b^2 = a^m, b a b^{-1} = a^{-1}>`.
-/// Elements indexed `0..2m` (`a^k`) and `2m..4m` (`a^k b`).
-/// Right multiplication by `a`:
-///   `a^k * a = a^{k+1}`, `(a^k b) * a = a^k (a^{-1} b) = a^{k-1} b`.
-/// Right multiplication by `b`:
-///   `a^k * b = a^k b`, `(a^k b) * b = a^{k+m}`.
+/// Builds generalized quaternion group `Q_{4m}` of order `4m` via regular action on `4m` points.
 fn build_quaternion(name: &str, m: usize) -> FiniteGroup {
     let two_m = 2 * m;
     let four_m = 4 * m;
@@ -644,7 +816,7 @@ fn build_quaternion(name: &str, m: usize) -> FiniteGroup {
     FiniteGroup::from_perms(name, four_m, &[gen_a, gen_b])
 }
 
-/// Prints the detailed 11-class structure of `G_144 = F_3^2 \rtimes SD_{16}` and verifies
+/// Prints the detailed 9-class structure of `G_144 = F_3^2 \rtimes SD_{16}` and verifies
 /// every claim of Main Theorem 2.
 fn verify_g144_detailed() {
     type Elem = (usize, usize, [[usize; 2]; 2]); // (v0, v1, M)
@@ -740,13 +912,17 @@ fn verify_g144_detailed() {
     let summary = g144.full_audit();
     assert_eq!(summary.order, 144);
     assert_eq!(summary.num_classes, 9);
+    assert_eq!(summary.cyclicizer_size, 1);
     assert_eq!(summary.center_size, 1);
     assert_eq!(summary.hypercentre_size, 1);
     assert_eq!(summary.baer_nil_size, 1);
+    assert_eq!(summary.dv_cycc, 1);
     assert_eq!(summary.dv_ccc, 1);
     assert_eq!(summary.dv_ncc, 2);
+    assert_eq!(summary.dv_scc, 9);
+    assert!(summary.is_solvable);
+    assert!(!summary.is_nilpotent);
 
-    // Build explicit conjugacy classes in (v, M) coordinates for table output
     let mul_elem = |a: Elem, b: Elem| -> Elem {
         let mv = mat_vec(a.2, (b.0, b.1));
         ((a.0 + mv.0) % 3, (a.1 + mv.1) % 3, mat_mul(a.2, b.2))
@@ -798,7 +974,6 @@ fn verify_g144_detailed() {
     for (ci, cls) in classes.iter().enumerate() {
         let rep = elems[cls[0]];
         let ord = ord_idx[cls[0]];
-        // Count NCC neighbors
         let mut deg_ncc = 0usize;
         let mut deg_ccc = 0usize;
         for (cj, cls_j) in classes.iter().enumerate() {
@@ -808,7 +983,6 @@ fn verify_g144_detailed() {
             let mut has_cc = false;
             let mut has_nc = false;
             for &y_idx in cls_j {
-                // Check nilpotency of <rep, elems[y_idx]> via closure
                 let mut sub_vis = vec![false; 144];
                 let mut q = vec![0usize];
                 sub_vis[0] = true;
@@ -870,10 +1044,172 @@ fn verify_g144_detailed() {
     }
 }
 
+/// Directly verifies Extension 2 on `G_144 x G_144` (order 20,736, 81 conjugacy classes) without
+/// allocating a 20,736 x 20,736 matrix: computes centre, hypercentre, and the exact 81 x 81
+/// adjacency matrix of `NCC(G_144 x G_144)` directly from 2-generator subgroup closures!
+fn verify_g144_square_direct_product(g144: &FiniteGroup) {
+    let n = g144.n;
+    assert_eq!(n, 144);
+    let total = n * n;
+    assert_eq!(total, 20_736);
+
+    let mul2 = |a: usize, b: usize| -> usize {
+        let (a1, a2) = (a / n, a % n);
+        let (b1, b2) = (b / n, b % n);
+        g144.mul[a1][b1] * n + g144.mul[a2][b2]
+    };
+    let inv2 = |a: usize| -> usize { g144.inv[a / n] * n + g144.inv[a % n] };
+    let ord2 = |a: usize| -> usize { lcm(g144.ord[a / n], g144.ord[a % n]) };
+
+    // 1. Direct centre check across all 20,736 elements (testing against generators of G_144 x G_144)
+    let mut center_count = 0usize;
+    for a in 0..total {
+        let is_central = (0..n).all(|g| {
+            let g_left = g * n;
+            let g_right = g;
+            mul2(a, g_left) == mul2(g_left, a) && mul2(a, g_right) == mul2(g_right, a)
+        });
+        if is_central {
+            assert_eq!(a, 0, "Non-identity central element in G_144^2");
+            center_count += 1;
+        }
+    }
+    assert_eq!(center_count, 1);
+
+    // Since Z(G_144^2) = {1}, the upper central series stabilizes at Z_0 = Z_1 = {1}, so |Z_inf| = 1.
+    // Also verify directly on the 81 conjugacy classes of G_144^2:
+    let classes1 = g144.conjugacy_classes();
+    let k1 = classes1.len();
+    assert_eq!(k1, 9);
+
+    let mut classes2: Vec<Vec<usize>> = Vec::with_capacity(k1 * k1);
+    for c1 in &classes1 {
+        for c2 in &classes1 {
+            let mut prod_cls = Vec::with_capacity(c1.len() * c2.len());
+            for &x1 in c1 {
+                for &x2 in c2 {
+                    prod_cls.push(x1 * n + x2);
+                }
+            }
+            classes2.push(prod_cls);
+        }
+    }
+    let k2 = classes2.len();
+    assert_eq!(k2, 81);
+    let sum_sizes: usize = classes2.iter().map(|c| c.len()).sum();
+    assert_eq!(sum_sizes, 20_736);
+
+    // Identify single-factor dominant classes in G_144 (should be exactly 2)
+    let mut dom1 = vec![false; k1];
+    for i in 0..k1 {
+        let x = classes1[i][0];
+        dom1[i] = (0..k1).all(|j| {
+            i == j
+                || classes1[j]
+                    .iter()
+                    .any(|&y| g144.is_nilpotent_subgroup(&g144.closure2(x, y)))
+        });
+    }
+    assert_eq!(dom1.iter().filter(|&&b| b).count(), 2);
+
+    // Compute NCC(G_144 x G_144) directly by subgroup closures on 0..20,736!
+    let mut vis = vec![0u32; total];
+    let mut stamp = 1u32;
+    let is_nilpotent_pair_closure =
+        |a: usize, b: usize, vis: &mut Vec<u32>, stamp: &mut u32| -> bool {
+            let oa = ord2(a);
+            let ob = ord2(b);
+            let ab_comm = mul2(a, b) == mul2(b, a);
+            if ab_comm {
+                return true;
+            }
+            if gcd(oa, ob) == 1 {
+                return false;
+            }
+            *stamp += 1;
+            let st = *stamp;
+            let mut q = vec![0usize];
+            vis[0] = st;
+            for &g in &[a, b] {
+                if vis[g] != st {
+                    vis[g] = st;
+                    q.push(g);
+                }
+            }
+            let steps = [a, b, inv2(a), inv2(b)];
+            let mut head = 0;
+            while head < q.len() {
+                let u = q[head];
+                let ou = ord2(u);
+                // Early coprime non-commutation exit against already-collected subgroup elements
+                for &v in &q[..head] {
+                    if gcd(ou, ord2(v)) == 1 && mul2(u, v) != mul2(v, u) {
+                        return false;
+                    }
+                }
+                head += 1;
+                for &w in &steps {
+                    let p = mul2(u, w);
+                    if vis[p] != st {
+                        vis[p] = st;
+                        q.push(p);
+                    }
+                }
+            }
+            true
+        };
+
+    let mut adj2 = vec![vec![false; k2]; k2];
+    let mut edges_ncc2 = 0usize;
+    for i in 0..k2 {
+        let x = classes2[i][0];
+        for j in (i + 1)..k2 {
+            let mut adj = false;
+            for &y in &classes2[j] {
+                if is_nilpotent_pair_closure(x, y, &mut vis, &mut stamp) {
+                    adj = true;
+                    break;
+                }
+            }
+            adj2[i][j] = adj;
+            adj2[j][i] = adj;
+            if adj {
+                edges_ncc2 += 1;
+            }
+        }
+    }
+
+    let mut dv_ncc2 = 0usize;
+    for idx in 0..k2 {
+        let (i1, i2) = (idx / k1, idx % k1);
+        let is_dom2 = (0..k2).all(|j| idx == j || adj2[idx][j]);
+        assert_eq!(
+            is_dom2,
+            dom1[i1] && dom1[i2],
+            "Extension 2 direct-product DV factorization failed at ({}, {})",
+            i1,
+            i2
+        );
+        if is_dom2 {
+            dv_ncc2 += 1;
+        }
+    }
+    assert_eq!(dv_ncc2, 4, "G_144 x G_144 must have |DV(NCC)| = 2^2 = 4");
+
+    println!(
+        "\n=== Direct-Product Verification: G_144 x G_144 (|G| = {}, k = {}, |Z_inf| = 1) ===",
+        total, k2
+    );
+    println!(
+        "  Verified exhaustively: |DV(NCC(G_144^2))| = {} (= 2^2), |E(NCC(G_144^2))| = {}",
+        dv_ncc2, edges_ncc2
+    );
+}
+
 fn main() {
-    println!("=========================================================================");
-    println!(" Verification Suite: Nilpotent Conjugacy Class Graph Dominance & Hierarchy");
-    println!("=========================================================================\n");
+    println!("==================================================================================");
+    println!(" Verification Suite: Full 4-Graph Conjugacy Class Hierarchy & Dominance Theory");
+    println!("==================================================================================\n");
 
     // 1. Groups of order < 12 containing Z_p x Z_p (Hierarchy Separation 1 minimality)
     let z2 = build_cyclic("Z_2", 2);
@@ -889,16 +1225,12 @@ fn main() {
     // Order 12 groups
     let a4 = FiniteGroup::from_perms("A_4", 4, &[vec![1, 2, 0, 3], vec![1, 0, 3, 2]]);
     let d12 = build_dihedral("D_12", 6);
-    // T_12 = Z_3 \rtimes Z_4 = <a, b | a^3 = 1, b^4 = 1, b a b^{-1} = a^2>
-    // Regular action on 12 elements: b^j a^i (i in 0..3, j in 0..4)
     let t12 = {
         let mut gen_a = vec![0; 12];
         let mut gen_b = vec![0; 12];
         for j in 0..4 {
             for i in 0..3 {
-                // (b^j a^i) * a = b^j a^{i+1}
                 gen_a[3 * j + i] = 3 * j + ((i + 1) % 3);
-                // (b^j a^i) * b = b^{j+1} a^{2i mod 3}
                 gen_b[3 * j + i] = 3 * ((j + 1) % 4) + ((2 * i) % 3);
             }
         }
@@ -921,7 +1253,6 @@ fn main() {
         &[[[1, 1], [2, 1]], [[1, 0], [0, 2]], [[1, 1], [0, 1]]],
     );
     let a5 = FiniteGroup::from_perms("A_5", 5, &[vec![1, 2, 3, 4, 0], vec![1, 2, 0, 3, 4]]);
-    // All three index-2 subgroups of SD_16 <= GL_2(F_3) of order 8: Q_8, D_8, and cyclic Z_8
     let f3_q8 = build_affine_f3("F_3^2 x| Q_8", &[[[0, 2], [1, 0]], [[1, 1], [1, 2]]]);
     let f3_d8 = build_affine_f3("F_3^2 x| D_8", &[[[0, 2], [1, 0]], [[1, 0], [0, 2]]]);
     let f3_z8 = build_affine_f3("F_3^2 x| Z_8", &[[[1, 1], [2, 1]]]);
@@ -938,31 +1269,50 @@ fn main() {
     ];
 
     println!(
-        "{:<16} | {:>3} | {:>3} | {:>3} | {:>3} | {:>12} | {:>15} | {:>5} | {:>6}",
-        "Group", "|G|", "k", "|Z|", "Zinf", "DV(Cy,CC,NC)", "E(CyCC,CCC,NCC)", "Zp^2?", "AbSyl?"
+        "{:<16} | {:>3} | {:>2} | {:>3} | {:>3} | {:>4} | {:>16} | {:>19} | {:>4} | {:>5}",
+        "Group", "|G|", "k", "Cyc", "|Z|", "Zinf", "DV(Cy,CC,NC,SC)", "E(CyCC,CCC,NCC,SCC)", "Zp2?", "AbSyl"
     );
-    println!("{}", "-".repeat(98));
+    println!("{}", "-".repeat(112));
 
     for grp in &all_groups {
         let s = grp.full_audit();
         println!(
-            "{:<16} | {:>3} | {:>3} | {:>3} | {:>3} | ({:>2}, {:>2}, {:>2}) | ({:>3}, {:>3}, {:>3}) | {:>5} | {:>6}",
+            "{:<16} | {:>3} | {:>2} | {:>3} | {:>3} | {:>4} | ({:>2},{:>2},{:>2},{:>2})    | ({:>3},{:>3},{:>3},{:>3})   | {:>4} | {:>5}",
             s.name,
             s.order,
             s.num_classes,
+            s.cyclicizer_size,
             s.center_size,
             s.hypercentre_size,
             s.dv_cycc,
             s.dv_ccc,
             s.dv_ncc,
+            s.dv_scc,
             s.edges_cycc,
             s.edges_ccc,
             s.edges_ncc,
+            s.edges_scc,
             if s.has_zp_sq { "yes" } else { "no" },
             if s.all_sylow_abelian { "yes" } else { "no" }
         );
 
-        // Verify Separation 1 (Main Theorem 3a): no group of order < 12 with Z_p^2 has CyCC == CCC
+        // Extension 1: Order-8 cyclicizer separation Q_8 vs D_8
+        if s.name == "Q_8" {
+            assert_eq!(s.dv_cycc, 2);
+            assert_eq!(s.dv_ccc, 2);
+            assert!(!s.is_cyclic);
+            assert!(!s.is_abelian);
+            assert!(s.is_nilpotent);
+        }
+        if s.name == "D_8" {
+            assert_eq!(s.dv_cycc, 1);
+            assert_eq!(s.dv_ccc, 2);
+            assert!(!s.is_cyclic);
+            assert!(!s.is_abelian);
+            assert!(s.is_nilpotent);
+        }
+
+        // Separation 1 (Main Theorem 3a): no group of order < 12 with Z_p^2 has CyCC == CCC
         if s.order < 12 && s.has_zp_sq {
             assert_ne!(
                 s.edges_cycc, s.edges_ccc,
@@ -972,19 +1322,31 @@ fn main() {
         }
         if s.name == "A_4" {
             assert!(s.has_zp_sq);
-            assert_eq!(s.edges_cycc, s.edges_ccc);
-            assert_eq!(s.edges_ccc, s.edges_ncc);
+            assert_eq!(s.edges_cycc, 4);
+            assert_eq!(s.edges_ccc, 4);
+            assert_eq!(s.edges_ncc, 4);
+            assert_eq!(s.edges_scc, 6);
         }
 
-        // Verify Separation 2 (Main Theorem 3b): SL_2(F_3) of order 24 has non-abelian Sylow 2-subgroup yet CyCC == CCC == NCC
+        // Separation 2 (Main Theorem 3b): SL_2(F_3) has non-abelian Sylow 2-subgroup yet CyCC == CCC == NCC < SCC
         if s.name == "SL_2(F_3)" {
             assert!(!s.all_sylow_abelian);
             assert_eq!(s.edges_cycc, 17);
             assert_eq!(s.edges_ccc, 17);
             assert_eq!(s.edges_ncc, 17);
+            assert_eq!(s.edges_scc, 21);
         }
 
-        // Verify Affine Minimality at order 72 vs 144 (Main Theorem 2)
+        // Extension 3: Non-solvable separation on A_5 (CyCC == CCC == NCC != SCC)
+        if s.name == "A_5" {
+            assert!(!s.is_solvable);
+            assert_eq!(s.edges_cycc, 5);
+            assert_eq!(s.edges_ccc, 5);
+            assert_eq!(s.edges_ncc, 5);
+            assert!(s.edges_scc > s.edges_ncc);
+        }
+
+        // Affine Minimality at order 72 vs 144 (Main Theorem 2)
         if s.name == "F_3^2 x| Q_8" || s.name == "F_3^2 x| D_8" || s.name == "F_3^2 x| Z_8" {
             assert_eq!(s.order, 72);
             assert_eq!(s.center_size, 1);
@@ -995,5 +1357,7 @@ fn main() {
 
     println!();
     verify_g144_detailed();
+    let g144_ref = build_affine_f3("F_3^2 x| SD_16", &[[[1, 1], [2, 1]], [[1, 0], [0, 2]]]);
+    verify_g144_square_direct_product(&g144_ref);
     println!("\nALL ASSERTIONS PASSED SUCCESSFULLY (0 warnings, 0 failures).");
 }
